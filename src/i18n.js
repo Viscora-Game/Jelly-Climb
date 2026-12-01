@@ -83,6 +83,7 @@
       haptics: 'Haptics',
       adReviveBtn: 'REVIVE (AD)',
       adDoubleBtn: '2X DROPS (AD)',
+      adUnavailable: 'NO AD RIGHT NOW',
       bossHeartsHint: '+3 BOSS HEARTS!',
       abilityNames: {
         shield: 'Crystal Shell',
@@ -208,10 +209,10 @@
       openFullPolicy: 'Open Full Policy Page ↗',
       backToSettings: '← Back to Settings',
       policyLines: [
-        '• Privacy-First: No personal data (email, name, location) is collected or sold.',
+        '• No Account Needed: We never ask for your name, email or location, and we never sell data.',
         '• Local & Leaderboard: Progress stays on-device; optional global ranks sync an anonymous ID, chosen nickname & score to MongoDB.',
         '• Full Deletion: Tap "Reset Data" in Settings anytime to wipe local progress AND remote leaderboard records.',
-        '• Family Friendly: Zero ads or third-party trackers; complies with Google Play Families & COPPA.',
+        '• Ads: The iOS app shows Google AdMob ads. Ads are personalized only if you allow tracking (iOS Settings → Privacy → Tracking).',
         '• Virtual Items: All Drops, colors & accessories are earned in-game with no cash value.'
       ],
       colorNames: {
@@ -349,6 +350,7 @@
       haptics: 'Titreşim',
       adReviveBtn: 'DEVAM ET (REKLAM)',
       adDoubleBtn: '2X JEL ÖZÜ (REKLAM)',
+      adUnavailable: 'ŞU AN REKLAM YOK',
       bossHeartsHint: '+3 BOSS CANI!',
       abilityNames: {
         shield: 'Kristal Kalkan',
@@ -474,10 +476,10 @@
       openFullPolicy: 'Tam Politika Sayfası ↗',
       backToSettings: '← Ayarlara Dön',
       policyLines: [
-        '• Gizlilik Öncelikli: E-posta, ad, konum gibi kişisel veriler toplanmaz ve satılmaz.',
+        '• Hesap Gerekmez: Adını, e-postanı veya konumunu istemeyiz; verileri satmayız.',
         '• Yerel ve Sıralama: İlerleme cihazda tutulur; skor tablosu sadece anonim ID, takma ad ve yüksek skoru eşler.',
         '• Tam Veri Silme: Ayarlar → Verileri Sıfırla ile hem yerel kayıtları hem sıralama skorunu silebilirsin.',
-        '• Aile Dostu: Reklam ve üçüncü parti takipçi içermez.',
+        '• Reklamlar: iOS uygulaması Google AdMob reklamları gösterir. Takibe izin verirsen kişiselleştirilir (Ayarlar → Gizlilik → İzleme).',
         '• Sanal Eşyalar: Tüm aksesuarlar ve renkler oyun içinde kazanılır, nakit değeri yoktur.'
       ],
       colorNames: {

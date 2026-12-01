@@ -1651,7 +1651,8 @@
       if (pointInRect(px, py, this.uiRects.privacyOpenPageBtn)) {
         this.audio.playUiTap();
         try {
-          global.open('privacy-policy.html', '_blank', 'noopener');
+          // Same public URL as App Store Connect; opens in Safari from the native app
+          global.open('https://viscora-game.github.io/jelly-climb/privacy-policy.html', '_blank', 'noopener');
         } catch (_) {}
         return;
       }
@@ -3779,6 +3780,7 @@
       this.adBusy = true;
       try {
         const res = await Ads.showRewarded('revive');
+        if (!res || !res.rewarded) this._flashAdUnavailable('revive');
         if (res && res.rewarded && this.state === 'dead') {
           this.adReviveUsedThisRun = true;
           const p = this.player;
@@ -3823,6 +3825,7 @@
       this.adBusy = true;
       try {
         const res = await Ads.showRewarded('doubleDrops');
+        if (!res || !res.rewarded) this._flashAdUnavailable('doubleDrops');
         if (res && res.rewarded && this.state === 'dead') {
           this.adDoubleUsedThisRun = true;
           const bonus = this.runGemsEarned;
@@ -3837,6 +3840,24 @@
       } finally {
         this.adBusy = false;
       }
+    }
+
+    /** Briefly replaces a rewarded-ad button label when no ad could be shown (e.g. no fill). */
+    _flashAdUnavailable(placement) {
+      const nowMs = global.performance && global.performance.now ? global.performance.now() : Date.now();
+      this.adNotice = { placement, until: nowMs + 3000 };
+    }
+
+    _adButtonLabel(placement, fallbackLabel) {
+      const n = this.adNotice;
+      if (n && n.placement === placement) {
+        const nowMs = global.performance && global.performance.now ? global.performance.now() : Date.now();
+        if (nowMs < n.until) {
+          const tr = this.t();
+          return (tr && tr.adUnavailable) || 'NO AD RIGHT NOW';
+        }
+      }
+      return fallbackLabel;
     }
 
     async _exitDeathWithInterstitial(afterFn) {
@@ -7924,8 +7945,8 @@
           ctx.font = `700 11px ${C.FONTS.DISPLAY}`;
           ctx.textAlign = 'center';
           ctx.fillStyle = ink;
-          ctx.fillText(tr.adReviveBtn || 'REVIVE (AD)', btnX + hw * 0.5, nextBtnY + adH * 0.5 + 0.5, hw - 10);
-          ctx.fillText(tr.adDoubleBtn || '2X DROPS (AD)', btnX + hw + adGap + hw * 0.5, nextBtnY + adH * 0.5 + 0.5, hw - 10);
+          ctx.fillText(this._adButtonLabel('revive', tr.adReviveBtn || 'REVIVE (AD)'), btnX + hw * 0.5, nextBtnY + adH * 0.5 + 0.5, hw - 10);
+          ctx.fillText(this._adButtonLabel('doubleDrops', tr.adDoubleBtn || '2X DROPS (AD)'), btnX + hw + adGap + hw * 0.5, nextBtnY + adH * 0.5 + 0.5, hw - 10);
         } else {
           const isRev = showAdRevive;
           if (isRev) this.uiRects.deathAdReviveBtn = { x: btnX, y: nextBtnY, w: btnW, h: adH };
@@ -7937,7 +7958,9 @@
           ctx.textAlign = 'center';
           ctx.fillStyle = ink;
           ctx.fillText(
-            isRev ? tr.adReviveBtn || 'REVIVE (AD)' : tr.adDoubleBtn || '2X DROPS (AD)',
+            isRev
+              ? this._adButtonLabel('revive', tr.adReviveBtn || 'REVIVE (AD)')
+              : this._adButtonLabel('doubleDrops', tr.adDoubleBtn || '2X DROPS (AD)'),
             C.WIDTH * 0.5,
             nextBtnY + adH * 0.5 + 0.5
           );
