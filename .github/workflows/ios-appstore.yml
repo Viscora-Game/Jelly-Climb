@@ -12,11 +12,12 @@ on:
           - verify-compile
           - upload-testflight
       runner:
-        description: 'GitHub macOS runner (macos-26 includes required Xcode 26 & iOS 26 SDK)'
+        description: 'GitHub macOS runner (xcode-27 = Xcode 27 / iOS 27 SDK, required from April 2027; macos-26 = Xcode 26 fallback)'
         required: false
-        default: 'macos-26'
+        default: 'xcode-27'
         type: choice
         options:
+          - xcode-27
           - macos-26
           - macos-latest
           - macos-15
@@ -35,7 +36,7 @@ on:
 jobs:
   ios-build:
     name: Build Jelly Climb iOS (${{ inputs.mode }})
-    runs-on: ${{ inputs.runner || 'macos-26' }}
+    runs-on: ${{ inputs.runner || 'xcode-27' }}
 
     steps:
       - name: Checkout repository
@@ -55,15 +56,19 @@ jobs:
           npm run build:native
           npx cap sync ios
 
-      - name: Select latest Xcode 26+ (iOS 26 SDK required by App Store Connect)
+      - name: Select newest stable Xcode on the runner (Xcode 27 / iOS 27 SDK on xcode-27)
         run: |
-          XCODE_APP=$(ls -d /Applications/Xcode_26*.app /Applications/Xcode.app 2>/dev/null | sort -V | tail -n 1)
-          if [ -n "$XCODE_APP" ]; then
-            echo "Selecting $XCODE_APP"
-            sudo xcode-select -s "$XCODE_APP/Contents/Developer"
-          fi
+          # Newest released Xcode (betas / release candidates excluded: App Store Connect rejects them)
+          XCODE_APP=$(ls -d /Applications/Xcode_[0-9]*.app 2>/dev/null | grep -v -i -E 'beta|_rc' | sort -V | tail -n 1)
+          if [ -z "$XCODE_APP" ]; then XCODE_APP=/Applications/Xcode.app; fi
+          echo "Selecting $XCODE_APP"
+          sudo xcode-select -s "$XCODE_APP/Contents/Developer"
           xcodebuild -version
           xcodebuild -showsdks | grep iphoneos || true
+          SDK_MAJOR=$(xcodebuild -showsdks | grep -o 'iphoneos[0-9]*' | grep -o '[0-9]*' | sort -n | tail -n 1)
+          if [ "${SDK_MAJOR:-0}" -lt 27 ]; then
+            echo "::warning::Building with iOS ${SDK_MAJOR} SDK. App Store Connect requires the iOS 27 SDK (Xcode 27) from April 2027 (ITMS-90725). Use the xcode-27 runner."
+          fi
 
       - name: Verify Release Compile (No Apple Secrets Needed)
         if: inputs.mode == 'verify-compile'
