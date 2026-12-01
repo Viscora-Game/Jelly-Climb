@@ -97,7 +97,7 @@
    */
   async function maybePromptAfterRun(opts) {
     const info = opts || {};
-    if (!_isNative() || info.isTutorial || info.isQaWarpRun) return false;
+    if (!_isNative() || info.isTutorial) return false;
 
     const runs = _readInt(STORAGE_KEYS.RUNS) + 1;
     _writeInt(STORAGE_KEYS.RUNS, runs);

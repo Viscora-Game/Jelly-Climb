@@ -192,7 +192,7 @@
         JellyGame.Haptics.setEnabled(this.hapticsEnabled);
       }
 
-      // Super Magnet power-up & dormant Native Ad state
+      // Super Magnet power-up & native ad state
       this.magnetTimer = 0;
       this.adReviveUsedThisRun = false;
       this.adDoubleUsedThisRun = false;
@@ -205,7 +205,6 @@
       this._isAppHidden = Boolean(global.document && global.document.hidden);
       this.confirmResetPending = false;
       this.resetStatusMsg = '';
-      this.showHitboxes = false;
       this.deathTimer = 0;
       this.hitStopTimer = 0;
       this.shakeMag = 0;
@@ -621,7 +620,7 @@
     }
 
     _recordMissionProgress(type, value = 1) {
-      if (this.gameMode === 'tutorial' || this.isQaWarpRun || !JellyGame.Missions) return;
+      if (this.gameMode === 'tutorial' || !JellyGame.Missions) return;
       const newlyDone = JellyGame.Missions.recordProgress(type, value);
       if (newlyDone && newlyDone.length > 0) {
         const m = newlyDone[0];
@@ -1282,123 +1281,6 @@
         ) {
           return;
         }
-        const isLocalQa =
-          !global.JELLY_NATIVE_RELEASE &&
-          global.location &&
-          (global.location.hostname === '127.0.0.1' || global.location.hostname === 'localhost');
-        if (isLocalQa && e.code === 'KeyH') {
-          this.showHitboxes = !this.showHitboxes;
-          return;
-        }
-        if (isLocalQa && e.code === 'KeyJ') {
-          e.preventDefault();
-          this.gems += 1000;
-          this.hudGemPulse = 1;
-          return;
-        }
-        if (isLocalQa && e.code === 'KeyK') {
-          e.preventDefault();
-          const skins = ['soccer', 'basketball', 'tennis', 'eightBall', 'none'];
-          this._qaSkinIdx = this._qaSkinIdx === undefined ? 0 : (this._qaSkinIdx + 1) % skins.length;
-          const sk = skins[this._qaSkinIdx];
-          if (sk !== 'none') this.unlockedAccessories.add(sk);
-          this.equippedSlots.skin = sk;
-          this._saveEquippedSlots();
-          this.wardrobePreviewBounce = 1;
-          return;
-        }
-        if (isLocalQa && e.code === 'KeyT') {
-          e.preventDefault();
-          const showcaseMeters = [265, 508, 620, 815, 1170, 1580, 2100, 2508, 2660];
-          this._qaThemeIdx =
-            this._qaThemeIdx === undefined ? 0 : (this._qaThemeIdx + 1) % showcaseMeters.length;
-          const m = showcaseMeters[this._qaThemeIdx];
-          if (this.state !== 'playing') {
-            this.gameMode = 'classic';
-            this.resetRun();
-          }
-          this.isQaWarpRun = true;
-          this.activeBoss = null;
-          this.hasLaunchedOnce = true;
-          const py = C.START_PLAYER_Y - m * C.PIXELS_PER_METER;
-          this.highestY = py;
-          this.currentMeters = m;
-          this.cameraY = py - C.HEIGHT * 0.56;
-          this.player.wallAttached = -1;
-          this.player.floorAttached = false;
-          this.player.cancelAim();
-          this.player.velocityX = 0;
-          this.player.velocityY = 0;
-          this.player.positionX = C.WALL_WIDTH + this.player.radius;
-          this.player.positionY = py;
-          this.projectiles.length = 0;
-          this.generator.obstacles = [];
-          this.generator.surfaces = [];
-          this.generator.collectibles = [];
-          this.generator.nextChunkBottomY = py - 340;
-          this.generator.highestObstacleTopY = py - 280;
-          if (JellyGame.Bosses) {
-            this.nextBossIndex = 0;
-            while (JellyGame.Bosses.getMilestoneMeters(this.nextBossIndex) <= m) {
-              this.nextBossIndex += 1;
-            }
-          }
-          const Obs = JellyGame.Obstacles;
-          if (Obs) {
-            if (Obs.OrbitalMineObstacle) {
-              this.generator.obstacles.push(new Obs.OrbitalMineObstacle(py - 235, 38, 1.7, 0.5));
-            }
-            if (Obs.CrusherPistonObstacle && m >= 500) {
-              this.generator.obstacles.push(new Obs.CrusherPistonObstacle(1, py - 120, 3.4, 2.2));
-            } else if (Obs.PendulumSawObstacle) {
-              this.generator.obstacles.push(new Obs.PendulumSawObstacle(py - 125, 96, 1.85, 0.4));
-            }
-            if (Obs.ArrowShooter) {
-              this.generator.obstacles.push(new Obs.ArrowShooter(1, py - 30, 2.65, 1.9));
-            }
-            if (Obs.WindVortexSurface) {
-              this.generator.surfaces.push(new Obs.WindVortexSurface(C.WIDTH * 0.56, py + 75, 29));
-            }
-          }
-          this._checkThemeMilestone();
-          return;
-        }
-        if (isLocalQa && (e.code === 'KeyB' || e.code === 'KeyV')) {
-          e.preventDefault();
-          if (this.state !== 'playing') {
-            this.gameMode = 'classic';
-            this.resetRun();
-          }
-          let bossIdx = 0;
-          if (e.code === 'KeyV') {
-            bossIdx = 8; // Ascended Craggo (3500m Heaven!)
-          } else {
-            this._qaBossIdx = this._qaBossIdx === undefined ? 0 : (this._qaBossIdx + 1) % 9;
-            bossIdx = this._qaBossIdx;
-          }
-          const targetM = JellyGame.Bosses ? JellyGame.Bosses.getMilestoneMeters(bossIdx) : 250;
-          this.isQaWarpRun = true;
-          this.hasLaunchedOnce = true;
-          this.highestY = C.START_PLAYER_Y - targetM * C.PIXELS_PER_METER;
-          this.currentMeters = targetM;
-          const boss = this._spawnBossForIndex(bossIdx);
-          if (boss) {
-            boss.introTimer = 0;
-            if (e.code === 'KeyV' || bossIdx >= 7) {
-              boss.phase = 2;
-              boss._refreshOrbitOrbs();
-            }
-            this.cameraY = boss.cameraTargetY;
-            this.player.wallAttached = -1;
-            this.player.floorAttached = false;
-            this.player.cancelAim();
-            this.player.velocityX = 0;
-            this.player.velocityY = 0;
-            this.player.positionX = C.WALL_WIDTH + this.player.radius;
-            this.player.positionY = boss.homeY + 110;
-          }
-          return;
-        }
         if (e.code === 'Escape' && this.activeModal) {
           this._closeActiveModal();
           return;
@@ -1966,7 +1848,6 @@
 
     _submitCurrentRunScore() {
       if (
-        !this.isQaWarpRun &&
         this.leaderboard &&
         (this.gameMode === 'classic' || this.gameMode === 'rising') &&
         this.currentMeters > 0
@@ -1998,7 +1879,6 @@
       this.runBossesDefeated = 0;
       this.bossWarnedIndex = -1;
       this.bossWarningTimer = 0;
-      this.isQaWarpRun = false;
       this._syncRunAbilityState();
 
       this.cameraY = C.START_CAMERA_Y;
@@ -2037,7 +1917,6 @@
       this.runBossesDefeated = 0;
       this.bossWarnedIndex = -1;
       this.bossWarningTimer = 0;
-      this.isQaWarpRun = false;
       this.magnetTimer = 0;
       this.adReviveUsedThisRun = false;
       this.adDoubleUsedThisRun = false;
@@ -2295,14 +2174,14 @@
             this.meterMilestonePulse = 1;
           }
 
-          if (!this.isQaWarpRun && this.gameMode === 'rising') {
+          if (this.gameMode === 'rising') {
             if (this.currentMeters > this.bestRisingMeters) {
               this.bestRisingMeters = this.currentMeters;
               this.isNewRecord = true;
               this._saveInt(STORAGE_KEYS.BEST_RISING, this.bestRisingMeters);
               this._syncMilestoneUnlocks();
             }
-          } else if (!this.isQaWarpRun && this.gameMode === 'classic' && this.currentMeters > this.bestMeters) {
+          } else if (this.gameMode === 'classic' && this.currentMeters > this.bestMeters) {
             this.bestMeters = this.currentMeters;
             this.isNewRecord = true;
             this._saveInt(STORAGE_KEYS.BEST, this.bestMeters);
@@ -3858,7 +3737,6 @@
       if (JellyGame.Review && typeof JellyGame.Review.maybePromptAfterRun === 'function') {
         const reviewSnap = {
           isTutorial: this.gameMode === 'tutorial',
-          isQaWarpRun: Boolean(this.isQaWarpRun),
           isNewRecord: Boolean(this.isNewRecord),
           meters: this.currentMeters || 0,
           bossesDefeatedThisRun: this.runBossesDefeated || 0
@@ -4075,10 +3953,6 @@
 
       if (this.state === 'playing' && this.player.isAttached() && this.player.isAiming) {
         this._drawTouchPullGuide(ctx);
-      }
-
-      if (this.showHitboxes && this.state !== 'menu') {
-        this._drawDebugHitboxes(ctx);
       }
 
       ctx.restore();
@@ -5400,67 +5274,6 @@
       ctx.beginPath();
       ctx.arc(cx, cy, 12, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.restore();
-    }
-
-    _drawDebugHitboxes(ctx) {
-      ctx.save();
-      ctx.lineWidth = 1.5;
-
-      // Player hurtbox & pickup radius
-      if (this.player.alive) {
-        const hurt = this.player.getHurtHitbox();
-        const pick = this.player.getPickupHitbox();
-        ctx.strokeStyle = '#00f5d4';
-        ctx.beginPath();
-        ctx.arc(hurt.x, hurt.y - this.cameraY, hurt.r, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.strokeStyle = 'rgba(255, 209, 102, 0.55)';
-        ctx.setLineDash([4, 3]);
-        ctx.beginPath();
-        ctx.arc(pick.x, pick.y - this.cameraY, pick.r, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-
-      // Obstacles
-      ctx.strokeStyle = '#ff3860';
-      const obstacles = this.generator.obstacles;
-      for (let i = 0; i < obstacles.length; i++) {
-        const shapes = obstacles[i].getHitboxes ? obstacles[i].getHitboxes() : [];
-        for (let j = 0; j < shapes.length; j++) {
-          const s = shapes[j];
-          if (s.type === 'rect') {
-            ctx.strokeRect(s.x, s.y - this.cameraY, s.w, s.h);
-          } else if (s.type === 'triangle') {
-            ctx.beginPath();
-            ctx.moveTo(s.ax, s.ay - this.cameraY);
-            ctx.lineTo(s.bx, s.by - this.cameraY);
-            ctx.lineTo(s.tx, s.ty - this.cameraY);
-            ctx.closePath();
-            ctx.stroke();
-          }
-        }
-      }
-
-      // Projectiles
-      for (let i = 0; i < this.projectiles.length; i++) {
-        const b = this.projectiles[i].getHitbox();
-        ctx.strokeRect(b.x, b.y - this.cameraY, b.w, b.h);
-      }
-
-      // Collectibles
-      ctx.strokeStyle = '#ffd166';
-      const cols = this.generator.collectibles;
-      for (let i = 0; i < cols.length; i++) {
-        if (cols[i].collected) continue;
-        const h = cols[i].getHitbox();
-        ctx.beginPath();
-        ctx.arc(h.x, h.y - this.cameraY, h.r, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
       ctx.restore();
     }
 
@@ -8069,7 +7882,7 @@
             ];
       this._drawUiRow(ctx, runStatParts, C.WIDTH * 0.5, cardY + 110, 'center', ink, 250);
 
-      // Optional Dormant Rewarded Ad Row (strictly hidden unless JellyGame.Ads.CONFIG.ENABLED === true)
+      // Optional Rewarded Ad Row (Revive / 2x Drops)
       const btnW = 258;
       const btnX = (C.WIDTH - btnW) * 0.5;
       let nextBtnY = cardY + 146;

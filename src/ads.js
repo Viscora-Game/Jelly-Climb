@@ -4,36 +4,20 @@
   const JellyGame = (global.JellyGame = global.JellyGame || {});
 
   /**
-   * Dormant AdMob Adapter ready for Native Capacitor AdMob (@capacitor-community/admob).
+   * Native Google AdMob adapter (@capacitor-community/admob).
    * Supports:
    *  - Optional Rewarded Ads: 'revive' & 'doubleDrops' (Death screen buttons)
    *  - Paced Interstitial Ad: every 3 completed runs (skipped if player already watched a Rewarded Ad
-   *    on that run, with a 45s minimum anti-spam cooldown)
-   *
-   * IMPORTANT: ENABLED is intentionally `false` until Native store build activation.
-   * While ENABLED === false:
-   *  - Zero ad scripts are initialized
-   *  - Zero ad UI buttons appear in the game
-   *  - Zero interstitial pauses happen between runs
+   *    on that run, with a 45s minimum cooldown)
    */
   const CONFIG = Object.freeze({
-    // Per-platform native ad activation:
-    // - iOS: LIVE with real AdMob App ID + Rewarded/Interstitial units
-    // - Android: stays dormant until Google Play closed testing finishes
-    // - Web browser: ALWAYS disabled
     PLATFORM_ENABLED: Object.freeze({
       ios: true,
       android: false
     }),
-    TEST_MODE: false,
     INTERSTITIAL_EVERY_RUNS: 3,
     INTERSTITIAL_MIN_COOLDOWN_MS: 45000,
     UNIT_IDS: Object.freeze({
-      android: Object.freeze({
-        revive: 'ca-app-pub-3940256099942544/5224354917',
-        doubleDrops: 'ca-app-pub-3940256099942544/5224354917',
-        interstitial: 'ca-app-pub-3940256099942544/1033173712'
-      }),
       ios: Object.freeze({
         revive: 'ca-app-pub-5810332619798187/1845592682',
         doubleDrops: 'ca-app-pub-5810332619798187/1845592682',
@@ -75,7 +59,7 @@
   }
 
   function _getUnitId(placement) {
-    const bucket = CONFIG.UNIT_IDS[_getPlatform()] || CONFIG.UNIT_IDS.android;
+    const bucket = CONFIG.UNIT_IDS[_getPlatform()];
     return bucket && bucket[placement] ? bucket[placement] : '';
   }
 
@@ -107,7 +91,7 @@
         } catch (_) {}
       }
       await admob.initialize({
-        initializeForTesting: CONFIG.TEST_MODE
+        initializeForTesting: false
       });
       _initialized = true;
       return true;
@@ -119,13 +103,13 @@
   function canShowRewarded(placement) {
     if (!isEnabled() || _busy) return false;
     if (!placement || placement === 'interstitial' || !_getUnitId(placement)) return false;
-    return Boolean(_getAdMobPlugin() || CONFIG.TEST_MODE);
+    return Boolean(_getAdMobPlugin());
   }
 
   function canShowInterstitial() {
     if (!isEnabled() || _busy) return false;
     if (!_getUnitId('interstitial')) return false;
-    return Boolean(_getAdMobPlugin() || CONFIG.TEST_MODE);
+    return Boolean(_getAdMobPlugin());
   }
 
   async function showRewarded(placement) {
@@ -141,7 +125,7 @@
         if (!_initialized) await init();
         await admob.prepareRewardVideoAd({
           adId,
-          isTesting: CONFIG.TEST_MODE
+          isTesting: false
         });
         const reward = await admob.showRewardVideoAd();
         const rewarded = Boolean(reward);
@@ -150,14 +134,6 @@
           _lastInterstitialAt = Date.now();
         }
         return { rewarded, reward };
-      }
-
-      // Local Native-preview mock when ENABLED + TEST_MODE without native plugin
-      if (CONFIG.TEST_MODE) {
-        await new Promise((resolve) => global.setTimeout(resolve, 450));
-        _completedRunsSinceInterstitial = 0;
-        _lastInterstitialAt = Date.now();
-        return { rewarded: true, simulated: true };
       }
 
       return { rewarded: false, reason: 'no_plugin' };
@@ -201,19 +177,12 @@
         if (!_initialized) await init();
         await admob.prepareInterstitial({
           adId,
-          isTesting: CONFIG.TEST_MODE
+          isTesting: false
         });
         await admob.showInterstitial();
         _completedRunsSinceInterstitial = 0;
         _lastInterstitialAt = Date.now();
         return { shown: true };
-      }
-
-      if (CONFIG.TEST_MODE) {
-        await new Promise((resolve) => global.setTimeout(resolve, 400));
-        _completedRunsSinceInterstitial = 0;
-        _lastInterstitialAt = Date.now();
-        return { shown: true, simulated: true };
       }
 
       return { shown: false, reason: 'no_plugin' };

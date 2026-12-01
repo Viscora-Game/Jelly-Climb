@@ -6,8 +6,8 @@
  * - Copies ONLY runtime game assets (index.html, manifest.json, privacy-policy.html, src/, assets/)
  *   into `dist-native/` (~4.2 MB total).
  * - NEVER modifies or deletes `promo/`, `android-twa/`, or backend folders.
- * - Injects `window.JELLY_NATIVE_RELEASE = true` into `dist-native/index.html` so local QA warp
- *   shortcuts (KeyT / KeyB / KeyV) are strictly disabled inside Capacitor's `https://localhost` shell.
+ * - Injects the production leaderboard API base into `dist-native/index.html` and removes the
+ *   Service Worker registration (not needed inside the bundled native WebView).
  *
  * Usage:
  *   node scripts/build-native-www.js
@@ -88,17 +88,17 @@ function buildNativeBundle() {
     }
   }
 
-  // Inject production Native flag & strip Service Worker registration (unnecessary in bundled Native APK)
+  // Inject production Leaderboard API base & completely strip Service Worker registration for native bundle
   const indexDst = path.join(OUT_DIR, 'index.html');
   if (fs.existsSync(indexDst)) {
     let html = fs.readFileSync(indexDst, 'utf8');
-    const nativeFlagsScript =
-      '  <script>window.JELLY_NATIVE_RELEASE = true; window.JELLY_API_BASE = "https://jelly-climb.netlify.app";</script>\n';
-    html = html.replace('</head>', `${nativeFlagsScript}</head>`);
-    // Skip Service Worker registration inside bundled Native WebView
+    const nativeApiScript =
+      '  <script>window.JELLY_API_BASE = "https://jelly-climb.netlify.app";</script>\n';
+    html = html.replace('</head>', `${nativeApiScript}</head>`);
+    // Completely remove Service Worker registration block from Native WebView bundle
     html = html.replace(
-      /if\s*\('serviceWorker'\s*in\s*navigator\)/,
-      "if (!window.JELLY_NATIVE_RELEASE && 'serviceWorker' in navigator)"
+      /\s*<script>\s*if\s*\('serviceWorker'\s*in\s*navigator\)[\s\S]*?<\/script>/,
+      ''
     );
     fs.writeFileSync(indexDst, html, 'utf8');
   }
