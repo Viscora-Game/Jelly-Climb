@@ -86,6 +86,49 @@
       display: flex;
     }
 
+    /* Android (TWA) rating card */
+    #rate-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 10, 20, 0.78);
+      align-items: center;
+      justify-content: center;
+      z-index: 21;
+      padding: 20px;
+    }
+
+    #rate-overlay.open {
+      display: flex;
+    }
+
+    .rate-stars {
+      font-size: 30px;
+      letter-spacing: 4px;
+      color: #ffd23f;
+      text-shadow: 0 3px 0 #1b1136;
+      margin: 2px 0 10px;
+    }
+
+    .rate-body {
+      font-size: 14px;
+      line-height: 1.4;
+      color: #e9ddff;
+      margin: 0 4px;
+    }
+
+    #rate-later-btn {
+      background: linear-gradient(180deg, #564596, #382a6b);
+      color: #fff8eb;
+      box-shadow: 0 4px 0 #1b1136;
+    }
+
+    #rate-now-btn {
+      background: linear-gradient(180deg, #ffe875, #ffb627);
+      color: #1b1136;
+      box-shadow: 0 4px 0 #1b1136;
+    }
+
     .nick-card {
       width: min(320px, 88vw);
       background: linear-gradient(180deg, #372a6b, #221848);
@@ -468,6 +511,17 @@
     </div>
   </div>
 
+  <div id="rate-overlay" role="dialog" aria-modal="true" aria-labelledby="rate-title">
+    <div class="nick-card">
+      <div class="rate-stars" aria-hidden="true">★★★★★</div>
+      <h3 id="rate-title">Enjoying Jelly Climb?</h3>
+      <p class="rate-body" id="rate-body">A quick rating on Google Play helps us a lot. Thank you!</p>
+      <div class="nick-actions">
+        <button type="button" id="rate-later-btn">LATER</button>
+        <button type="button" id="rate-now-btn">RATE</button>
+      </div>
+    </div>
+  </div>
   <canvas id="game-canvas" aria-label="Jelly Climb Oyun Alanı"></canvas>
 
   <div id="nick-overlay" role="dialog" aria-modal="true">
@@ -545,7 +599,7 @@
 
   <script defer src="src/constants.js?v=39"></script>
   <script defer src="src/cartoonArt.js?v=39"></script>
-  <script defer src="src/i18n.js?v=44"></script>
+  <script defer src="src/i18n.js?v=45"></script>
   <script defer src="src/haptics.js?v=39"></script>
   <script defer src="src/audio.js?v=39"></script>
   <script defer src="src/particles.js?v=39"></script>
@@ -553,7 +607,7 @@
   <script defer src="src/abilities.js?v=39"></script>
   <script defer src="src/missions.js?v=39"></script>
   <script defer src="src/ads.js?v=44"></script>
-  <script defer src="src/review.js?v=40"></script>
+  <script defer src="src/review.js?v=45"></script>
   <script defer src="src/collectibles.js?v=39"></script>
   <script defer src="src/player.js?v=39"></script>
   <script defer src="src/obstacles.js?v=39"></script>
