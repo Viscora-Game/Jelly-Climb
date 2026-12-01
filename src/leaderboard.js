@@ -159,7 +159,9 @@
       }
       const controller =
         typeof global.AbortController === 'function' ? new global.AbortController() : null;
-      const timer = controller ? global.setTimeout(() => controller.abort(), 3500) : null;
+      // Serverless cold starts (function boot + MongoDB connect) can take several seconds,
+      // so allow enough time before falling back to the offline cache.
+      const timer = controller ? global.setTimeout(() => controller.abort(), 12000) : null;
       try {
         const res = await global.fetch(url, {
           ...options,
@@ -187,7 +189,14 @@
         const qs = `mode=${encodeURIComponent(targetMode)}&playerId=${encodeURIComponent(
           this.playerId
         )}&limit=50`;
-        const json = await this._fetchJson(`${base}/api/leaderboard?${qs}`);
+        const url = `${base}/api/leaderboard?${qs}`;
+        let json;
+        try {
+          json = await this._fetchJson(url);
+        } catch (_) {
+          // One retry: the first request may have woken a cold serverless instance
+          json = await this._fetchJson(url);
+        }
         if (json && json.ok) {
           this.storageSource = json.storage === 'ephemeral' ? 'local' : (json.storage || 'local');
           const serverEntries = Array.isArray(json.entries) ? json.entries : [];
