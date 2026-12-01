@@ -4,7 +4,8 @@ import {
   sanitizePlayerId,
   sanitizeMode,
   jsonResponse,
-  parseRequestJson
+  parseRequestJson,
+  PUBLIC_LIST_CACHE_HEADERS
 } from '../lib/netlifyHelper.mjs';
 
 export default async (req) => {
@@ -20,7 +21,9 @@ export default async (req) => {
       const playerId = sanitizePlayerId(url.searchParams.get('playerId') || '');
       const limit = url.searchParams.get('limit') || 50;
       const result = await serverlessStore.queryLeaderboard(mode, playerId, limit);
-      return jsonResponse(result, 200);
+      // Only the shared public list is cacheable; per-player requests and fallback data stay fresh.
+      const cacheable = !playerId && result && result.ok && result.storage === 'mongodb';
+      return jsonResponse(result, 200, cacheable ? PUBLIC_LIST_CACHE_HEADERS : null);
     }
 
     if (req.method === 'POST') {

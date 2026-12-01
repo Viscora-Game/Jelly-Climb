@@ -895,10 +895,34 @@
             color: this.equippedColor,
             accessory: this.equippedAccessory
           })
-          .then(() => this.leaderboard.fetchLeaderboard(mode));
+          .then(() => this._fetchLeaderboardWithRetry(mode));
       } else {
-        this.leaderboard.fetchLeaderboard(mode);
+        this._fetchLeaderboardWithRetry(mode);
       }
+    }
+
+    /**
+     * Fetches a leaderboard tab and, if the server could not be reached, keeps retrying in the
+     * background (3s, 6s, 12s, 20s...) while the leaderboard stays open on that tab.
+     */
+    _fetchLeaderboardWithRetry(mode, attempt = 0) {
+      if (!this.leaderboard) return Promise.resolve();
+      if (this._lbRetryTimer) {
+        global.clearTimeout(this._lbRetryTimer);
+        this._lbRetryTimer = null;
+      }
+      return this.leaderboard.fetchLeaderboard(mode).then(() => {
+        if (!this.leaderboard.lastFetchFailed) return;
+        if (this.activeModal !== 'leaderboard' || this.lbTab !== mode) return;
+        const delays = [3000, 6000, 12000, 20000];
+        const delay = delays[Math.min(attempt, delays.length - 1)];
+        this._lbRetryTimer = global.setTimeout(() => {
+          this._lbRetryTimer = null;
+          if (this.activeModal === 'leaderboard' && this.lbTab === mode) {
+            this._fetchLeaderboardWithRetry(mode, attempt + 1);
+          }
+        }, delay);
+      });
     }
 
     _setupInput() {
@@ -1483,7 +1507,7 @@
 
       if (pointInRect(px, py, this.uiRects.lbRefreshBtn)) {
         this.audio.playUiTap();
-        if (this.leaderboard) this.leaderboard.fetchLeaderboard(this.lbTab);
+        if (this.leaderboard) this._fetchLeaderboardWithRetry(this.lbTab);
         return;
       }
 
@@ -9300,11 +9324,14 @@
         ctx.fillStyle = '#fff8eb';
         ctx.font = `700 13.5px ${C.FONTS.DISPLAY}`;
         ctx.textAlign = 'center';
-        ctx.fillText(
-          tr.emptyLeaderboard || 'No climbs yet, claim #1!',
-          emCx,
-          wellY + 190
-        );
+        const lbClient = this.leaderboard;
+        let emptyMsg = tr.emptyLeaderboard || 'No climbs yet, claim #1!';
+        if (lbClient && lbClient.loading) {
+          emptyMsg = tr.lbLoading || 'Loading leaderboard…';
+        } else if (lbClient && lbClient.lastFetchFailed) {
+          emptyMsg = tr.lbRetrying || 'Connection issue, retrying…';
+        }
+        ctx.fillText(emptyMsg, emCx, wellY + 190);
         this.uiRects.lbPromoBtn = this._drawLbMilestonePromo(
           ctx,
           wellX + 8,

@@ -26,15 +26,28 @@ export function syncNetlifyEnv() {
   }
 }
 
-export function jsonResponse(payload, status = 200) {
+export function jsonResponse(payload, status = 200, extraHeaders = null) {
   return new Response(JSON.stringify(payload), {
     status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'no-store'
+      'Cache-Control': 'no-store',
+      ...(extraHeaders || {})
     }
   });
 }
+
+/**
+ * Edge-cache headers for the public top list (no playerId in the request).
+ * Netlify's CDN answers instantly from cache for 10s and keeps serving the last good copy
+ * for up to 2 minutes while it refreshes in the background, so a cold function never makes
+ * players wait and repeated views do not invoke the function at all.
+ */
+export const PUBLIC_LIST_CACHE_HEADERS = Object.freeze({
+  'Cache-Control': 'public, max-age=0, must-revalidate',
+  'Netlify-CDN-Cache-Control': 'public, durable, s-maxage=10, stale-while-revalidate=120',
+  'Netlify-Vary': 'query=mode|limit'
+});
 
 export async function parseRequestJson(req) {
   const raw = await req.text();

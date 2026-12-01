@@ -199,52 +199,92 @@
       }
     }
 
+    async _fetchJsonWithRetry(url, options) {
+      try {
+        return await this._fetchJson(url, options);
+      } catch (_) {
+        // One retry: the first request may have woken a cold serverless instance
+        return await this._fetchJson(url, options);
+      }
+    }
+
+    /**
+     * Loads one leaderboard tab with two independent requests:
+     *  1. the public top list (no playerId, so the CDN can cache it and answer instantly)
+     *  2. this player's own entry & rank (uncached, always fresh)
+     * Either one can fail without blanking the other; the last good data stays on screen.
+     */
     async fetchLeaderboard(mode) {
       const targetMode = mode === 'rising' ? 'rising' : 'classic';
       const base = this._apiBase();
       if (base === null) {
         this.storageSource = 'offline';
+        this.lastFetchFailed = true;
         return this.data[targetMode];
       }
 
+      this._inflight = (this._inflight || 0) + 1;
       this.loading = true;
       try {
-        const qs = `mode=${encodeURIComponent(targetMode)}&playerId=${encodeURIComponent(
-          this.playerId
-        )}&limit=50`;
-        const url = `${base}/api/leaderboard?${qs}`;
-        let json;
-        try {
-          json = await this._fetchJson(url);
-        } catch (_) {
-          // One retry: the first request may have woken a cold serverless instance
-          json = await this._fetchJson(url);
+        const m = encodeURIComponent(targetMode);
+        const listUrl = `${base}/api/leaderboard?mode=${m}&limit=50`;
+        const meUrl = `${base}/api/leaderboard?mode=${m}&limit=1&playerId=${encodeURIComponent(this.playerId)}`;
+        const [listRes, meRes] = await Promise.allSettled([
+          this._fetchJsonWithRetry(listUrl),
+          this._fetchJsonWithRetry(meUrl)
+        ]);
+        const list = listRes.status === 'fulfilled' && listRes.value && listRes.value.ok ? listRes.value : null;
+        const me = meRes.status === 'fulfilled' && meRes.value && meRes.value.ok ? meRes.value : null;
+
+        if (!list && !me) {
+          this.storageSource = 'offline';
+          this.lastFetchFailed = true;
+          return this.data[targetMode];
         }
-        if (json && json.ok) {
-          this.storageSource = json.storage === 'ephemeral' ? 'local' : (json.storage || 'local');
-          const serverEntries = Array.isArray(json.entries) ? json.entries : [];
-          const cached = this.data[targetMode];
-          if (
-            json.storage === 'ephemeral' &&
-            serverEntries.length === 0 &&
-            cached &&
-            Array.isArray(cached.entries) &&
-            cached.entries.length > 0
-          ) {
-            return cached;
+
+        const src = (list || me).storage;
+        this.storageSource = src === 'ephemeral' ? 'local' : (src || 'local');
+        this.lastFetchFailed = !list;
+
+        const prev = this.data[targetMode] || {};
+        let entries = list
+          ? (Array.isArray(list.entries) ? list.entries.slice() : [])
+          : (Array.isArray(prev.entries) ? prev.entries.slice() : []);
+
+        if (list && src === 'ephemeral' && entries.length === 0 && Array.isArray(prev.entries) && prev.entries.length > 0) {
+          entries = prev.entries.slice();
+        }
+
+        const playerEntry = me ? me.playerEntry || null : prev.playerEntry || null;
+        const playerRank = me ? me.playerRank || null : prev.playerRank || null;
+
+        // The public list may be a few seconds old (CDN cache); overlay this player's fresh entry.
+        if (playerEntry && playerEntry.playerId === this.playerId) {
+          entries = entries.filter((e) => e && e.playerId !== this.playerId);
+          if (playerRank && playerRank <= 50) {
+            entries.push({ ...playerEntry });
           }
-          this.data[targetMode] = maskBucket({
-            entries: serverEntries,
-            playerEntry: json.playerEntry || null,
-            playerRank: json.playerRank || null,
-            totalPlayers: json.totalPlayers || 0
+          entries.sort((a, b) => {
+            if (b.meters !== a.meters) return b.meters - a.meters;
+            return new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime();
           });
-          this._saveCache();
+          entries = entries.slice(0, 50).map((e, i) => ({ ...e, rank: i + 1 }));
         }
+
+        const totalPlayers = Math.max(
+          (list && list.totalPlayers) || 0,
+          (me && me.totalPlayers) || 0,
+          list || me ? 0 : prev.totalPlayers || 0
+        );
+
+        this.data[targetMode] = maskBucket({ entries, playerEntry, playerRank, totalPlayers });
+        this._saveCache();
       } catch (_) {
         this.storageSource = 'offline';
+        this.lastFetchFailed = true;
       } finally {
-        this.loading = false;
+        this._inflight -= 1;
+        this.loading = this._inflight > 0;
       }
       return this.data[targetMode];
     }
