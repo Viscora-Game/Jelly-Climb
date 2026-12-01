@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'jelly-climb-twa-v39';
+const CACHE_NAME = 'jelly-climb-twa-v41';
 const CORE_ASSETS = [
   '/',
   '/index.html',
@@ -26,6 +26,7 @@ const CORE_ASSETS = [
   '/src/obstacles.js',
   '/src/bosses.js',
   '/src/levelGenerator.js',
+  '/src/nickFilter.js',
   '/src/leaderboard.js',
   '/src/game.js'
 ];

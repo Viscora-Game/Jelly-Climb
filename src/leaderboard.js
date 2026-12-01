@@ -29,6 +29,26 @@
       .slice(0, 12);
   }
 
+  // Replaces offensive nicknames with the automatic JELLY-XXXX name (see src/nickFilter.js)
+  function filterNick(name, playerId) {
+    const F = JellyGame.NickFilter;
+    if (!F || typeof name !== 'string') return name;
+    return F.cleanNickname(name, playerId);
+  }
+
+  function maskBucket(bucket) {
+    if (!bucket) return bucket;
+    if (Array.isArray(bucket.entries)) {
+      for (const e of bucket.entries) {
+        if (e) e.nickname = filterNick(e.nickname, e.playerId);
+      }
+    }
+    if (bucket.playerEntry) {
+      bucket.playerEntry.nickname = filterNick(bucket.playerEntry.nickname, bucket.playerEntry.playerId);
+    }
+    return bucket;
+  }
+
   /**
    * Dual-mode Leaderboard client connecting to Node/MongoDB API with seamless offline cache fallback.
    */
@@ -73,8 +93,11 @@
     _loadOrCreateNickname() {
       try {
         const saved = global.localStorage.getItem(LB_KEYS.NICKNAME);
-        const clean = sanitizeNick(saved);
-        if (clean.length >= 2) return clean;
+        const clean = filterNick(sanitizeNick(saved), this.playerId);
+        if (clean.length >= 2) {
+          if (clean !== saved) global.localStorage.setItem(LB_KEYS.NICKNAME, clean);
+          return clean;
+        }
       } catch (_) {}
       const suffix = this.playerId.slice(-4).toUpperCase();
       const def = `JELLY-${suffix}`;
@@ -90,8 +113,8 @@
         if (!raw) return;
         const parsed = JSON.parse(raw);
         if (parsed && parsed.classic && parsed.rising) {
-          this.data.classic = parsed.classic;
-          this.data.rising = parsed.rising;
+          this.data.classic = maskBucket(parsed.classic);
+          this.data.rising = maskBucket(parsed.rising);
         }
       } catch (_) {}
     }
@@ -210,12 +233,12 @@
           ) {
             return cached;
           }
-          this.data[targetMode] = {
+          this.data[targetMode] = maskBucket({
             entries: serverEntries,
             playerEntry: json.playerEntry || null,
             playerRank: json.playerRank || null,
             totalPlayers: json.totalPlayers || 0
-          };
+          });
           this._saveCache();
         }
       } catch (_) {
@@ -262,7 +285,7 @@
     }
 
     async setNickname(newName, { color, accessory } = {}) {
-      const clean = sanitizeNick(newName);
+      const clean = filterNick(sanitizeNick(newName), this.playerId);
       if (clean.length < 2) return this.nickname;
 
       this.nickname = clean;
