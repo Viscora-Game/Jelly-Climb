@@ -1648,6 +1648,13 @@
         this.activeModal = 'settings';
         return;
       }
+      if (this.uiRects.privacyAdChoicesBtn && pointInRect(px, py, this.uiRects.privacyAdChoicesBtn)) {
+        this.audio.playUiTap();
+        if (JellyGame.Ads && typeof JellyGame.Ads.showPrivacyOptions === 'function') {
+          JellyGame.Ads.showPrivacyOptions();
+        }
+        return;
+      }
       if (pointInRect(px, py, this.uiRects.privacyOpenPageBtn)) {
         this.audio.playUiTap();
         try {
@@ -6898,7 +6905,14 @@
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
 
-      let cursorY = wellY + 18;
+      // Leave room for the "Ad Privacy Choices" button when Google requires it (EEA/UK users)
+      const AdsForLayout = JellyGame.Ads;
+      const showAdChoices = Boolean(
+        AdsForLayout && typeof AdsForLayout.privacyOptionsRequired === 'function' && AdsForLayout.privacyOptionsRequired()
+      );
+      const lineStep = showAdChoices ? 17 : 18;
+      const paraStep = showAdChoices ? 21 : 26;
+      let cursorY = wellY + (showAdChoices ? 14 : 18);
       const maxTextW = wellW - 32;
       for (let i = 0; i < lines.length; i++) {
         const words = lines[i].split(' ');
@@ -6907,7 +6921,7 @@
           const testLine = currentLine ? `${currentLine} ${words[w]}` : words[w];
           if (ctx.measureText(testLine).width > maxTextW && currentLine) {
             ctx.fillText(currentLine, wellX + 16, cursorY);
-            cursorY += 18;
+            cursorY += lineStep;
             currentLine = '   ' + words[w];
           } else {
             currentLine = testLine;
@@ -6915,8 +6929,27 @@
         }
         if (currentLine) {
           ctx.fillText(currentLine, wellX + 16, cursorY);
-          cursorY += 26;
+          cursorY += paraStep;
         }
+      }
+
+      // Google consent (GDPR/UK): in-app entry point to change ad privacy choices, shown only
+      // when Google's User Messaging Platform says it is required for this user.
+      this.uiRects.privacyAdChoicesBtn = null;
+      if (showAdChoices) {
+        const choiceH = 34;
+        const choiceW = wellW - 32;
+        const choiceX = wellX + 16;
+        const choiceY = wellY + wellH - choiceH - 10;
+        this.uiRects.privacyAdChoicesBtn = { x: choiceX, y: choiceY, w: choiceW, h: choiceH };
+        if (Art) {
+          Art.drawCartoonButton(ctx, choiceX, choiceY, choiceW, choiceH, 'orange', 14);
+        }
+        ctx.fillStyle = ink;
+        ctx.font = `700 12px ${C.FONTS.DISPLAY}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(tr.adPrivacyChoices || 'Ad Privacy Choices', choiceX + choiceW * 0.5, choiceY + choiceH * 0.5 + 0.5);
       }
 
       // Bottom buttons: Back to Settings + Open Full Policy HTML

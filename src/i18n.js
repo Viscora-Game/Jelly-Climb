@@ -207,6 +207,7 @@
       dataResetDone: 'Data Reset!',
       privacyTitle: 'PRIVACY & TERMS',
       openFullPolicy: 'Open Full Policy Page ↗',
+      adPrivacyChoices: 'Ad Privacy Choices',
       backToSettings: '← Back to Settings',
       policyLines: [
         '• No Account Needed: We never ask for your name, email or location, and we never sell data.',
@@ -474,6 +475,7 @@
       dataResetDone: 'Veriler Sıfırlandı!',
       privacyTitle: 'GİZLİLİK VE KOŞULLAR',
       openFullPolicy: 'Tam Politika Sayfası ↗',
+      adPrivacyChoices: 'Reklam Gizlilik Seçenekleri',
       backToSettings: '← Ayarlara Dön',
       policyLines: [
         '• Hesap Gerekmez: Adını, e-postanı veya konumunu istemeyiz; verileri satmayız.',

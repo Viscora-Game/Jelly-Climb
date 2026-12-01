@@ -73,27 +73,103 @@
     }
   }
 
-  function isEnabled() {
+  // Google UMP (GDPR / UK consent) state. Outside the EEA/UK Google reports NOT_REQUIRED and
+  // nothing is shown. If the consent check itself fails (e.g. offline) ads stay allowed.
+  const _consent = {
+    canRequestAds: true,
+    privacyOptionsRequired: false
+  };
+  let _initPromise = null;
+
+  function _isPlatformEnabled() {
     if (!_isNativePlatform()) return false;
     const plat = _getPlatform();
     return Boolean(CONFIG.PLATFORM_ENABLED[plat]);
   }
 
-  async function init() {
-    if (!isEnabled() || _initialized) return false;
-    const admob = _getAdMobPlugin();
-    if (!admob || typeof admob.initialize !== 'function') return false;
+  function isEnabled() {
+    return _isPlatformEnabled() && _consent.canRequestAds;
+  }
+
+  function _applyConsentInfo(info) {
+    if (!info) return;
+    if (typeof info.canRequestAds === 'boolean') {
+      _consent.canRequestAds = info.canRequestAds;
+    }
+    if (info.privacyOptionsRequirementStatus) {
+      _consent.privacyOptionsRequired = info.privacyOptionsRequirementStatus === 'REQUIRED';
+    }
+  }
+
+  /**
+   * Google User Messaging Platform: asks Google whether this user needs a consent message
+   * (EEA/UK) and shows the message configured in AdMob → Privacy & messaging if required.
+   */
+  async function _gatherConsent(admob) {
+    if (typeof admob.requestConsentInfo !== 'function') return;
     try {
-      // Request Apple ATT permission cleanly on iOS before initializing AdMob
-      if (_getPlatform() === 'ios' && typeof admob.requestTrackingAuthorization === 'function') {
+      const info = await admob.requestConsentInfo();
+      _applyConsentInfo(info);
+      if (info && info.status === 'REQUIRED' && info.isConsentFormAvailable && typeof admob.showConsentForm === 'function') {
         try {
-          await admob.requestTrackingAuthorization();
+          _applyConsentInfo(await admob.showConsentForm());
         } catch (_) {}
       }
-      await admob.initialize({
-        initializeForTesting: false
-      });
-      _initialized = true;
+    } catch (_) {
+      // Consent info unavailable (offline / no message published): keep previous state
+    }
+  }
+
+  async function init() {
+    if (!_isPlatformEnabled()) return false;
+    if (_initialized) return true;
+    if (_initPromise) return _initPromise;
+    const admob = _getAdMobPlugin();
+    if (!admob || typeof admob.initialize !== 'function') return false;
+
+    _initPromise = (async () => {
+      try {
+        // 1) GDPR / UK consent message (Google UMP) first, as Google requires
+        await _gatherConsent(admob);
+        // 2) Apple App Tracking Transparency prompt
+        if (_getPlatform() === 'ios' && typeof admob.requestTrackingAuthorization === 'function') {
+          try {
+            await admob.requestTrackingAuthorization();
+          } catch (_) {}
+        }
+        // 3) Only start the Mobile Ads SDK when Google says ads may be requested
+        if (!_consent.canRequestAds) return false;
+        await admob.initialize({
+          initializeForTesting: false
+        });
+        _initialized = true;
+        return true;
+      } catch (_) {
+        return false;
+      } finally {
+        _initPromise = null;
+      }
+    })();
+    return _initPromise;
+  }
+
+  /** True when Google requires an in-app entry point to change ad consent (EEA/UK users). */
+  function privacyOptionsRequired() {
+    return _isPlatformEnabled() && _consent.privacyOptionsRequired;
+  }
+
+  /** Re-opens Google's consent form so the user can change their ad privacy choices. */
+  async function showPrivacyOptions() {
+    const admob = _getAdMobPlugin();
+    if (!admob || typeof admob.showPrivacyOptionsForm !== 'function') return false;
+    try {
+      await admob.showPrivacyOptionsForm();
+      if (typeof admob.requestConsentInfo === 'function') {
+        try {
+          _applyConsentInfo(await admob.requestConsentInfo());
+        } catch (_) {}
+      }
+      if (_consent.canRequestAds && !_initialized) await init();
       return true;
     } catch (_) {
       return false;
@@ -122,7 +198,9 @@
       const adId = _getUnitId(placement);
 
       if (admob && typeof admob.prepareRewardVideoAd === 'function' && typeof admob.showRewardVideoAd === 'function') {
-        if (!_initialized) await init();
+        if (!_initialized && !(await init())) {
+          return { rewarded: false, reason: 'not_initialized' };
+        }
         await admob.prepareRewardVideoAd({
           adId,
           isTesting: false
@@ -174,7 +252,9 @@
       const adId = _getUnitId('interstitial');
 
       if (admob && typeof admob.prepareInterstitial === 'function' && typeof admob.showInterstitial === 'function') {
-        if (!_initialized) await init();
+        if (!_initialized && !(await init())) {
+          return { shown: false, reason: 'not_initialized' };
+        }
         await admob.prepareInterstitial({
           adId,
           isTesting: false
@@ -195,7 +275,7 @@
 
   // Initialize AdMob + Apple ATT cleanly after the first screen settles (Apple Guideline 5.1.2)
   function _scheduleNativeInit() {
-    if (!isEnabled()) return;
+    if (!_isPlatformEnabled()) return;
     global.setTimeout(function () {
       init().catch(function () {});
     }, 1500);
@@ -213,6 +293,8 @@
     canShowRewarded,
     canShowInterstitial,
     showRewarded,
-    maybeShowInterstitialAfterRun
+    maybeShowInterstitialAfterRun,
+    privacyOptionsRequired,
+    showPrivacyOptions
   });
 })(window);
