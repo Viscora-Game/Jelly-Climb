@@ -840,8 +840,17 @@
         });
       }
 
+      // Close when tapping the dark backdrop — but only if the whole tap (press AND release)
+      // happened on the backdrop. The tap that opened this editor started on the canvas, and
+      // the browser fires a follow-up "click" at that same spot, which used to land on the
+      // freshly opened backdrop and close it instantly (players had to long-press to open it).
+      let backdropPressed = false;
+      overlay.addEventListener('pointerdown', (e) => {
+        backdropPressed = e.target === overlay;
+      });
       overlay.addEventListener('click', (e) => {
-        if (e.target === overlay) closeOverlay();
+        if (e.target === overlay && backdropPressed) closeOverlay();
+        backdropPressed = false;
       });
 
       this._nickDom = { overlay, input };
@@ -859,12 +868,18 @@
         if (saveEl) saveEl.textContent = tr.save || 'SAVE';
         this._nickDom.input.value = this.leaderboard.nickname;
         this._nickDom.overlay.classList.add('open');
+        // Focus synchronously while still inside the player's tap: iOS and Android only raise the
+        // on-screen keyboard for focus() calls made during a user gesture (not from a timer).
+        try {
+          this._nickDom.input.focus();
+          this._nickDom.input.select();
+        } catch (_) {}
         global.setTimeout(() => {
           try {
-            this._nickDom.input.focus();
+            if (global.document.activeElement !== this._nickDom.input) this._nickDom.input.focus();
             this._nickDom.input.select();
           } catch (_) {}
-        }, 40);
+        }, 60);
       }
     }
 
