@@ -84,10 +84,6 @@
       adReviveBtn: 'REVIVE (AD)',
       adDoubleBtn: '2X DROPS (AD)',
       adUnavailable: 'NO AD RIGHT NOW',
-      rateTitle: 'Enjoying Jelly Climb?',
-      rateBody: 'A quick rating on Google Play helps us a lot. Thank you!',
-      rateLater: 'LATER',
-      rateNow: 'RATE',
       bossHeartsHint: '+3 BOSS HEARTS!',
       abilityNames: {
         shield: 'Crystal Shell',
@@ -356,10 +352,6 @@
       adReviveBtn: 'DEVAM ET (REKLAM)',
       adDoubleBtn: '2X JEL ÖZÜ (REKLAM)',
       adUnavailable: 'ŞU AN REKLAM YOK',
-      rateTitle: "Jelly Climb'ı beğendin mi?",
-      rateBody: "Google Play'de vereceğin kısa bir puan bize çok yardımcı olur. Teşekkürler!",
-      rateLater: 'DAHA SONRA',
-      rateNow: 'PUAN VER',
       bossHeartsHint: '+3 BOSS CANI!',
       abilityNames: {
         shield: 'Kristal Kalkan',

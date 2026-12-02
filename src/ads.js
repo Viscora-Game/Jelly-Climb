@@ -74,9 +74,10 @@
   }
 
   // Google UMP (GDPR / UK consent) state. Outside the EEA/UK Google reports NOT_REQUIRED and
-  // nothing is shown. If the consent check itself fails (e.g. offline) ads stay allowed.
+  // nothing is shown. No ads are requested until Google confirms that they may be; if the
+  // consent check fails (e.g. offline) ads stay off and it is checked again on the next launch.
   const _consent = {
-    canRequestAds: true,
+    canRequestAds: false,
     privacyOptionsRequired: false
   };
   let _initPromise = null;
@@ -116,7 +117,7 @@
         } catch (_) {}
       }
     } catch (_) {
-      // Consent info unavailable (offline / no message published): keep previous state
+      // Consent info unavailable: ads stay off
     }
   }
 
