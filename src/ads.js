@@ -75,11 +75,14 @@
 
   // Google UMP (GDPR / UK consent) state. Outside the EEA/UK Google reports NOT_REQUIRED and
   // nothing is shown. No ads are requested until Google confirms that they may be; if the
-  // consent check fails (e.g. offline) ads stay off and it is checked again on the next launch.
+  // consent check fails (e.g. offline) ads stay off and it is repeated while the player is not in a run.
   const _consent = {
     canRequestAds: false,
     privacyOptionsRequired: false
   };
+  const CONSENT_RETRY_MS = 30000;
+  let _consentChecked = false;
+  let _consentRetryTimer = null;
   let _initPromise = null;
 
   function _isPlatformEnabled() {
@@ -110,6 +113,7 @@
     if (typeof admob.requestConsentInfo !== 'function') return;
     try {
       const info = await admob.requestConsentInfo();
+      _consentChecked = true;
       _applyConsentInfo(info);
       if (info && info.status === 'REQUIRED' && info.isConsentFormAvailable && typeof admob.showConsentForm === 'function') {
         try {
@@ -117,8 +121,24 @@
         } catch (_) {}
       }
     } catch (_) {
-      // Consent info unavailable: ads stay off
+      // Consent info unavailable: ads stay off until a later check succeeds
     }
+  }
+
+  /** Repeats a failed consent check, but only on the menu or game-over screen. */
+  function _scheduleConsentRetry() {
+    if (_consentRetryTimer) return;
+    _consentRetryTimer = global.setTimeout(function () {
+      _consentRetryTimer = null;
+      const game = JellyGame.instance;
+      const inRun = Boolean(game && game.state === 'playing');
+      const offline = Boolean(global.navigator && global.navigator.onLine === false);
+      if (inRun || offline) {
+        _scheduleConsentRetry();
+        return;
+      }
+      init().catch(function () {});
+    }, CONSENT_RETRY_MS);
   }
 
   async function init() {
@@ -132,6 +152,10 @@
       try {
         // 1) GDPR / UK consent message (Google UMP) first, as Google requires
         await _gatherConsent(admob);
+        if (!_consentChecked) {
+          _scheduleConsentRetry();
+          return false;
+        }
         // 2) Apple App Tracking Transparency prompt
         if (_getPlatform() === 'ios' && typeof admob.requestTrackingAuthorization === 'function') {
           try {
@@ -141,7 +165,9 @@
         // 3) Only start the Mobile Ads SDK when Google says ads may be requested
         if (!_consent.canRequestAds) return false;
         await admob.initialize({
-          initializeForTesting: false
+          initializeForTesting: false,
+          // The game is for all ages: only ads rated for general audiences (G)
+          maxAdContentRating: 'General'
         });
         _initialized = true;
         return true;
