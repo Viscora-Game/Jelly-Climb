@@ -1672,9 +1672,20 @@
       }
       if (pointInRect(px, py, this.uiRects.privacyOpenPageBtn)) {
         this.audio.playUiTap();
+        const policyUrl = 'https://viscora-game.github.io/jelly-climb/privacy-policy.html';
         try {
-          // Same public URL as App Store Connect; opens in Safari from the native app
-          global.open('https://viscora-game.github.io/jelly-climb/privacy-policy.html', '_blank', 'noopener');
+          const isNativeApp = Boolean(
+            global.Capacitor &&
+              typeof global.Capacitor.isNativePlatform === 'function' &&
+              global.Capacitor.isNativePlatform()
+          );
+          if (isNativeApp) {
+            // iOS WKWebView blocks window.open; Capacitor hands a top-level navigation to an
+            // outside URL to Safari and keeps the game page loaded.
+            global.location.href = policyUrl;
+          } else {
+            global.open(policyUrl, '_blank', 'noopener');
+          }
         } catch (_) {}
         return;
       }
