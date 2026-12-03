@@ -145,7 +145,16 @@
       <strong>Destek ve Gizlilik İletişimi:</strong> <a href="mailto:viscoragames@gmail.com" style="color: var(--accent);">viscoragames@gmail.com</a>
     </p>
 
-    <a class="back-btn" href="index.html">← Back to Game / Oyuna Dön</a>
+    <a class="back-btn" id="back-to-game" href="https://jelly-climb.netlify.app/" hidden>← Back to Game / Oyuna Dön</a>
+    <p id="close-hint" hidden>Close this page to return to the game. / Oyuna dönmek için bu sayfayı kapatabilirsin.</p>
   </div>
+  <script>
+    // "Back to Game" only for visitors who came from the web version of the game. Opened from the
+    // iOS app, this page shows in Safari, where a link cannot return to the app.
+    (function () {
+      var fromWebGame = /^https:\/\/jelly-climb\.netlify\.app\//.test(document.referrer || '');
+      document.getElementById(fromWebGame ? 'back-to-game' : 'close-hint').hidden = false;
+    })();
+  </script>
 </body>
 </html>
