@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'jelly-climb-twa-v49';
+const CACHE_NAME = 'jelly-climb-twa-v50';
 const CORE_ASSETS = [
   '/',
   '/index.html',

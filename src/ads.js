@@ -78,7 +78,8 @@
   // consent check fails (e.g. offline) ads stay off and it is repeated while the player is not in a run.
   const _consent = {
     canRequestAds: false,
-    privacyOptionsRequired: false
+    privacyOptionsRequired: false,
+    status: 'UNKNOWN'
   };
   const CONSENT_RETRY_MS = 30000;
   let _consentChecked = false;
@@ -99,6 +100,9 @@
     if (!info) return;
     if (typeof info.canRequestAds === 'boolean') {
       _consent.canRequestAds = info.canRequestAds;
+    }
+    if (typeof info.status === 'string') {
+      _consent.status = info.status;
     }
     if (info.privacyOptionsRequirementStatus) {
       _consent.privacyOptionsRequired = info.privacyOptionsRequirementStatus === 'REQUIRED';
@@ -123,6 +127,48 @@
     } catch (_) {
       // Consent info unavailable: ads stay off until a later check succeeds
     }
+  }
+
+  /**
+   * Reads one IAB TCF value that Google UMP stores in the app's standard UserDefaults.
+   * Uses @capacitor/preferences in its 'NativeStorage' mode (no key prefix). Returns null if unavailable.
+   */
+  async function _readTcfValue(key) {
+    try {
+      const prefs = global.Capacitor && global.Capacitor.Plugins && global.Capacitor.Plugins.Preferences;
+      if (!prefs || typeof prefs.get !== 'function') return null;
+      if (typeof prefs.configure === 'function') {
+        await prefs.configure({ group: 'NativeStorage' });
+      }
+      const res = await prefs.get({ key: key });
+      return res && typeof res.value === 'string' ? res.value : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /**
+   * Apple Guideline 5.1.1(iv): the App Tracking Transparency prompt may only follow the GDPR
+   * message if the user agreed there. Where GDPR applies, ATT is shown only when the user gave
+   * consent for TCF Purpose 1 (store/access information on a device). If the answer cannot be
+   * read, ATT is not shown.
+   */
+  async function _mayAskTracking(consentStatus) {
+    const gdprApplies = await _readTcfValue('IABTCF_gdprApplies');
+    const gdprMessageUsed = consentStatus === 'REQUIRED' || consentStatus === 'OBTAINED';
+    if (gdprApplies === '1' || gdprMessageUsed) {
+      const purposeConsents = await _readTcfValue('IABTCF_PurposeConsents');
+      return Boolean(purposeConsents && purposeConsents.charAt(0) === '1');
+    }
+    return true;
+  }
+
+  async function _requestTrackingIfAllowed(admob) {
+    if (_getPlatform() !== 'ios' || typeof admob.requestTrackingAuthorization !== 'function') return;
+    if (!(await _mayAskTracking(_consent.status))) return;
+    try {
+      await admob.requestTrackingAuthorization();
+    } catch (_) {}
   }
 
   /** Repeats a failed consent check, but only on the menu or game-over screen. */
@@ -156,12 +202,8 @@
           _scheduleConsentRetry();
           return false;
         }
-        // 2) Apple App Tracking Transparency prompt
-        if (_getPlatform() === 'ios' && typeof admob.requestTrackingAuthorization === 'function') {
-          try {
-            await admob.requestTrackingAuthorization();
-          } catch (_) {}
-        }
+        // 2) Apple App Tracking Transparency prompt, never after "Do not consent" in the GDPR message
+        await _requestTrackingIfAllowed(admob);
         // 3) Only start the Mobile Ads SDK when Google says ads may be requested
         if (!_consent.canRequestAds) return false;
         await admob.initialize({
@@ -196,6 +238,8 @@
           _applyConsentInfo(await admob.requestConsentInfo());
         } catch (_) {}
       }
+      // The user may have just agreed in Google's form: only then may Apple's tracking prompt follow
+      await _requestTrackingIfAllowed(admob);
       if (_consent.canRequestAds && !_initialized) await init();
       return true;
     } catch (_) {
