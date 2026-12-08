@@ -266,7 +266,7 @@ async function startServer() {
   });
 
   server.listen(PORT, '127.0.0.1', () => {
-    console.log(`[server] Jelly Climb running at http://127.0.0.1:${PORT}/ (${storageMode})`);
+    console.log(`[server] Gooz Climb running at http://127.0.0.1:${PORT}/ (${storageMode})`);
   });
 
   const shutdown = async () => {

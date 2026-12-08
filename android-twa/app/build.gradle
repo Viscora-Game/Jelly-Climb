@@ -24,8 +24,8 @@ def twaManifest = [
     applicationId: 'com.jellyclimb.arcade',
     hostName: 'jelly-climb.netlify.app', // The domain being opened in the TWA.
     launchUrl: '/index.html', // The start path for the TWA. Must be relative to the domain.
-    name: 'Jelly Climb', // The application name.
-    launcherName: 'Jelly Climb', // The name shown on the Android Launcher.
+    name: 'Gooz Climb', // The application name.
+    launcherName: 'Gooz Climb', // The name shown on the Android Launcher.
     themeColor: '#03050A', // The color used for the status bar.
     themeColorDark: '#03050A', // The color used for the dark status bar.
     navigationColor: '#090D16', // The color used for the navigation bar.

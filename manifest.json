@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Jelly Climb",
-  "short_name": "Jelly Climb",
-  "description": "Vertical slingshot jelly climbing arcade game with bosses, special powers, and global leaderboards.",
+  "name": "Gooz Climb",
+  "short_name": "Gooz Climb",
+  "description": "Vertical pull-and-launch jelly climbing arcade game with bosses, special powers, and global leaderboards.",
   "start_url": "/index.html",
   "scope": "/",
   "display": "fullscreen",

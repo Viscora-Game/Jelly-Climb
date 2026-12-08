@@ -1672,7 +1672,7 @@
       }
       if (pointInRect(px, py, this.uiRects.privacyOpenPageBtn)) {
         this.audio.playUiTap();
-        const policyUrl = 'https://viscora-game.github.io/jelly-climb/privacy-policy.html';
+        const policyUrl = 'https://viscora-game.github.io/gooz-climb/privacy-policy.html';
         try {
           const isNativeApp = Boolean(
             global.Capacitor &&
@@ -6653,7 +6653,7 @@
       } else {
         ctx.fillStyle = 'rgba(255, 248, 235, 0.56)';
         ctx.font = `600 11.5px ${C.FONTS.DISPLAY}`;
-        ctx.fillText('Jelly Climb v1.3.0', C.WIDTH * 0.5, panelY + 418);
+        ctx.fillText('Gooz Climb v1.3.0', C.WIDTH * 0.5, panelY + 418);
       }
 
       ctx.restore();

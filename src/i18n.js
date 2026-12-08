@@ -176,7 +176,7 @@
       tutFinishGate: 'FINISH TRAINING (+15)',
       tutorialSteps: [
         {
-          title: '1/5 • SLINGSHOT JUMP',
+          title: '1/5 • PULL & LAUNCH',
           bubble: 'Pull me down & let go! ↗',
           desc: '"Hi! Pull me down anywhere & release so I sling onto that glowing wall!"'
         },

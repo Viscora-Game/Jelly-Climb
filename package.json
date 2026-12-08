@@ -1,7 +1,7 @@
 {
   "name": "jelly-climb",
   "version": "1.2.2",
-  "description": "Jelly Climb — Vertical 9:16 slingshot arcade game with dual-mode MongoDB leaderboard",
+  "description": "Gooz Climb — Vertical 9:16 pull-and-launch arcade game with dual-mode MongoDB leaderboard",
   "scripts": {
     "start": "node scripts/local-server.js",
     "dev": "node scripts/local-server.js",

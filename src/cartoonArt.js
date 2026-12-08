@@ -574,8 +574,8 @@
   }
 
   /**
-   * Draws a thick-inked cartoon "JELLY CLIMB" wordmark inspired by the store icon:
-   * cream bouncy "JELLY" over juicy mango-amber "CLIMB" with an upward-arrow "I".
+   * Draws a thick-inked cartoon "GOOZ CLIMB" wordmark inspired by the store icon:
+   * cream bouncy "GOOZ" over juicy mango-amber "CLIMB" with an upward-arrow "I".
    */
   function drawCartoonLogo(ctx, cx, cy, scale = 1, time = 0) {
     ctx.save();
@@ -595,11 +595,10 @@
     ctx.rotate(-0.045);
 
     const jellyLetters = [
-      { ch: 'J', x: -78, y: 2, rot: -0.08 },
-      { ch: 'E', x: -40, y: -1, rot: -0.03 },
-      { ch: 'L', x: -3, y: -2, rot: 0.01 },
-      { ch: 'L', x: 34, y: -1, rot: 0.04 },
-      { ch: 'Y', x: 75, y: 2, rot: 0.08 }
+      { ch: 'G', x: -63, y: 2, rot: -0.08 },
+      { ch: 'O', x: -21, y: -1, rot: -0.03 },
+      { ch: 'O', x: 21, y: -1, rot: 0.03 },
+      { ch: 'Z', x: 61, y: 2, rot: 0.08 }
     ];
     ctx.font = `700 54px ${displayFont}`;
     ctx.textAlign = 'center';

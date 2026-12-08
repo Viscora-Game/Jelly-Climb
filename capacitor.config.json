@@ -1,6 +1,6 @@
 {
   "appId": "com.jellyclimb.arcade",
-  "appName": "Jelly Climb",
+  "appName": "Gooz Climb",
   "webDir": "dist-native",
   "backgroundColor": "#090d16",
   "ios": {

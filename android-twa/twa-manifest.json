@@ -1,8 +1,8 @@
 {
   "packageId": "com.jellyclimb.arcade",
   "host": "jelly-climb.netlify.app",
-  "name": "Jelly Climb",
-  "launcherName": "Jelly Climb",
+  "name": "Gooz Climb",
+  "launcherName": "Gooz Climb",
   "display": "fullscreen-sticky",
   "displayOverride": [
     "fullscreen-sticky",
