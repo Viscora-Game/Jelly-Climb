@@ -71,6 +71,17 @@
       }
     }
 
+    #safe-area-probe {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+      pointer-events: none;
+      visibility: hidden;
+    }
+
     #nick-overlay {
       display: none;
       position: fixed;
@@ -468,6 +479,7 @@
     </div>
   </div>
 
+  <div id="safe-area-probe" aria-hidden="true"></div>
   <canvas id="game-canvas" aria-label="Gooz Climb Oyun Alanı"></canvas>
 
   <div id="nick-overlay" role="dialog" aria-modal="true">
@@ -561,7 +573,7 @@
   <script defer src="src/levelGenerator.js?v=39"></script>
   <script defer src="src/nickFilter.js?v=42"></script>
   <script defer src="src/leaderboard.js?v=42"></script>
-  <script defer src="src/game.js?v=50"></script>
+  <script defer src="src/game.js?v=51"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {

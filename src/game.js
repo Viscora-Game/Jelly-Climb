@@ -87,6 +87,13 @@
       this.padRight = 0;
       this.padTop = 0;
       this.padBottom = 0;
+      this.safeTop = 0;
+      this.safeBottom = 0;
+      this.safeLeft = 0;
+      this.safeRight = 0;
+      this.hudTop = 0;
+      this.hudLeft = 0;
+      this.hudRight = C.WIDTH;
 
       this.audio = new JellyGame.SoundFX();
       this.particles = new JellyGame.ParticleSystem();
@@ -226,8 +233,8 @@
 
       // Interactive UI hit rects (in logical 450x800 coordinates)
       this.uiRects = {
-        topMenuBtn: { x: 14, y: 16, w: 40, h: 40 },
-        topShopBtn: { x: C.WIDTH - 116, y: 16, w: 102, h: 40 },
+        topMenuBtn: { x: 10, y: 8, w: 40, h: 40 },
+        topShopBtn: { x: C.WIDTH - 112, y: 8, w: 102, h: 40 },
         tutSkipBtn: null,
         modeTutorialBtn: null,
         modeClassicBtn: null,
@@ -735,7 +742,18 @@
       return motes;
     }
 
+    _updateHudRects() {
+      if (!this.uiRects) return;
+      const topY = this.hudTop + 8;
+      this.uiRects.topMenuBtn = { x: this.hudLeft + 10, y: topY, w: 40, h: 40 };
+      this.uiRects.topShopBtn = { x: this.hudRight - 10 - 102, y: topY, w: 102, h: 40 };
+    }
+
     _setupResize() {
+      const probe =
+        global.document && global.document.getElementById
+          ? global.document.getElementById('safe-area-probe')
+          : null;
       const updateSize = () => {
         this.dpr = Math.min(global.devicePixelRatio || 1, 2);
         const rect = this.canvas.getBoundingClientRect();
@@ -753,6 +771,32 @@
         this.padRight = this.viewW - C.WIDTH - this.padLeft;
         this.padTop = (this.viewH - C.HEIGHT) * 0.5;
         this.padBottom = this.viewH - C.HEIGHT - this.padTop;
+
+        let safeTopCss = 0;
+        let safeBottomCss = 0;
+        let safeLeftCss = 0;
+        let safeRightCss = 0;
+        if (probe && typeof global.getComputedStyle === 'function') {
+          const cs = global.getComputedStyle(probe);
+          safeTopCss = parseFloat(cs.paddingTop) || 0;
+          safeBottomCss = parseFloat(cs.paddingBottom) || 0;
+          safeLeftCss = parseFloat(cs.paddingLeft) || 0;
+          safeRightCss = parseFloat(cs.paddingRight) || 0;
+        }
+        const scaleX = rect.width > 10 ? this.viewW / rect.width : 1;
+        const scaleY = rect.height > 10 ? this.viewH / rect.height : 1;
+        const winW = global.innerWidth || rect.width;
+        const winH = global.innerHeight || rect.height;
+        this.safeTop = Math.max(0, safeTopCss - Math.max(0, rect.top)) * scaleY;
+        this.safeBottom = Math.max(0, safeBottomCss - Math.max(0, winH - rect.bottom)) * scaleY;
+        this.safeLeft = Math.max(0, safeLeftCss - Math.max(0, rect.left)) * scaleX;
+        this.safeRight = Math.max(0, safeRightCss - Math.max(0, winW - rect.right)) * scaleX;
+
+        this.hudTop = -this.padTop + this.safeTop;
+        this.hudLeft = -this.padLeft + this.safeLeft;
+        this.hudRight = C.WIDTH + this.padRight - this.safeRight;
+        this._updateHudRects();
+
         JellyGame.VIEW_PAD_Y = Math.ceil(Math.max(this.padTop, this.padBottom)) + 60;
         this.canvas.width = Math.round(this.viewW * this.dpr);
         this.canvas.height = Math.round(this.viewH * this.dpr);
@@ -4324,7 +4368,7 @@
       const cardW = C.WIDTH - C.WALL_WIDTH * 2 - 8;
       const cardH = 74;
       const cardX = (C.WIDTH - cardW) * 0.5;
-      const cardY = 66;
+      const cardY = this.hudTop + 54;
 
       const Art = JellyGame.Art;
       const ink = (Art && Art.PALETTE.INK) || '#1b1136';
@@ -5559,8 +5603,8 @@
 
       const pillH = 38;
       const pillW = clamp(Math.ceil(measuredW + 84), 118, 194);
-      const pillX = C.WIDTH - 14 - pillW;
-      const pillY = 14;
+      const pillX = this.hudRight - 10 - pillW;
+      const pillY = this.hudTop + 8;
       const pillR = pillH * 0.5;
 
       // Generous invisible touch hitbox so thumbs never miss the mini profile pill
@@ -7145,7 +7189,7 @@
       // Top-center plump comic-inked altitude counter with milestone bounce
       const mPulse = 1 + Math.sin(this.meterMilestonePulse * Math.PI) * 0.22;
       ctx.save();
-      ctx.translate(C.WIDTH * 0.5, 30);
+      ctx.translate(C.WIDTH * 0.5, this.hudTop + 22);
       ctx.scale(mPulse, mPulse);
       this._drawSculptedWord(
         ctx,
@@ -7167,9 +7211,9 @@
         ctx.lineJoin = 'round';
         ctx.lineWidth = 3.2;
         ctx.strokeStyle = ink;
-        ctx.strokeText(`${tr.best || 'BEST'}: ${activeBest} m`, C.WIDTH * 0.5, 50);
+        ctx.strokeText(`${tr.best || 'BEST'}: ${activeBest} m`, C.WIDTH * 0.5, this.hudTop + 40);
         ctx.fillStyle = this.isNewRecord ? '#6affc9' : '#fff5d6';
-        ctx.fillText(`${tr.best || 'BEST'}: ${activeBest} m`, C.WIDTH * 0.5, 50);
+        ctx.fillText(`${tr.best || 'BEST'}: ${activeBest} m`, C.WIDTH * 0.5, this.hudTop + 40);
       }
 
       // Tempo ribbon badge when active (x2+), or next Boss altitude tracker when idle
@@ -7178,7 +7222,7 @@
         const pillW = 114;
         const pillH = 25;
         const pillX = (C.WIDTH - pillW) * 0.5;
-        const pillY = activeBest > 0 ? 68 : 54;
+        const pillY = this.hudTop + (activeBest > 0 ? 56 : 44);
 
         ctx.fillStyle = ink;
         roundRectPath(ctx, pillX, pillY + 2, pillW, pillH, 12.5);
@@ -7229,7 +7273,7 @@
         const pillW = Math.min(184, Math.max(114, ctx.measureText(bossLabel).width + 32));
         const pillH = 20;
         const pillX = (C.WIDTH - pillW) * 0.5;
-        const pillY = activeBest > 0 ? 67 : 53;
+        const pillY = this.hudTop + (activeBest > 0 ? 56 : 44);
 
         ctx.fillStyle = ink;
         roundRectPath(ctx, pillX, pillY + 2, pillW, pillH, 10);
@@ -7262,7 +7306,7 @@
         const mpW = 114;
         const mpH = 22;
         const mpX = (C.WIDTH - mpW) * 0.5;
-        const mpY = (activeBest > 0 ? 94 : 80);
+        const mpY = this.hudTop + (activeBest > 0 ? 82 : 70);
 
         ctx.fillStyle = ink;
         roundRectPath(ctx, mpX, mpY + 2, mpW, mpH, 11);
@@ -7615,7 +7659,7 @@
       const pillW = clamp(ctx.measureText(this.themeBannerText).width + 64, 212, C.WIDTH - 32);
       const pillH = 36;
       const pillX = (C.WIDTH - pillW) * 0.5;
-      const pillY = this.activeBoss && !this.activeBoss.defeated ? 148 : 104;
+      const pillY = this.hudTop + (this.activeBoss && !this.activeBoss.defeated ? 134 : 88);
 
       if (Art) {
         Art.drawCartoonCard(ctx, pillX, pillY, pillW, pillH, 'cream', 18);
@@ -7661,7 +7705,7 @@
       const w = 286;
       const h = 46;
       const x = (C.WIDTH - w) * 0.5;
-      const y = 98;
+      const y = this.hudTop + 82;
 
       ctx.fillStyle = ink;
       roundRectPath(ctx, x, y + 3, w, h, 16);
@@ -7718,7 +7762,7 @@
       const cardW = 298;
       const cardH = 46;
       const cardX = (C.WIDTH - cardW) * 0.5;
-      const cardY = 98;
+      const cardY = this.hudTop + 82;
 
       ctx.fillStyle = ink;
       roundRectPath(ctx, cardX, cardY + 3, cardW, cardH, 16);
@@ -7823,7 +7867,7 @@
       const w = 282;
       const h = 54;
       const x = (C.WIDTH - w) * 0.5;
-      const baseY = this.activeBoss && !this.activeBoss.defeated ? 148 : 96;
+      const baseY = this.hudTop + (this.activeBoss && !this.activeBoss.defeated ? 134 : 84);
       const y = baseY + slideY;
 
       if (Art) {
