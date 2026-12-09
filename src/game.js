@@ -885,16 +885,25 @@
       }
 
       // Close when tapping the dark backdrop — but only if the whole tap (press AND release)
-      // happened on the backdrop. The tap that opened this editor started on the canvas, and
-      // the browser fires a follow-up "click" at that same spot, which used to land on the
-      // freshly opened backdrop and close it instantly (players had to long-press to open it).
-      let backdropPressed = false;
+      // happened on the backdrop after the opening gesture has settled.
+      this._nickBackdropPressed = false;
+      this._nickOpenedAt = 0;
       overlay.addEventListener('pointerdown', (e) => {
-        backdropPressed = e.target === overlay;
+        if (Date.now() - this._nickOpenedAt < 350) {
+          this._nickBackdropPressed = false;
+          return;
+        }
+        this._nickBackdropPressed = e.target === overlay;
       });
       overlay.addEventListener('click', (e) => {
-        if (e.target === overlay && backdropPressed) closeOverlay();
-        backdropPressed = false;
+        if (
+          e.target === overlay &&
+          this._nickBackdropPressed &&
+          Date.now() - this._nickOpenedAt >= 350
+        ) {
+          closeOverlay();
+        }
+        this._nickBackdropPressed = false;
       });
 
       this._nickDom = { overlay, input };
@@ -910,20 +919,33 @@
         if (titleEl) titleEl.textContent = tr.nickPrompt || 'Choose Nickname';
         if (cancelEl) cancelEl.textContent = tr.cancel || 'CANCEL';
         if (saveEl) saveEl.textContent = tr.save || 'SAVE';
+        this._nickOpenedAt = Date.now();
+        this._nickBackdropPressed = false;
         this._nickDom.input.value = this.leaderboard.nickname;
         this._nickDom.overlay.classList.add('open');
         // Focus synchronously while still inside the player's tap: iOS and Android only raise the
         // on-screen keyboard for focus() calls made during a user gesture (not from a timer).
-        try {
-          this._nickDom.input.focus();
-          this._nickDom.input.select();
-        } catch (_) {}
-        global.setTimeout(() => {
+        const focusInput = () => {
           try {
-            if (global.document.activeElement !== this._nickDom.input) this._nickDom.input.focus();
-            this._nickDom.input.select();
+            if (this._nickDom && this._nickDom.overlay.classList.contains('open')) {
+              if (global.document.activeElement !== this._nickDom.input) {
+                this._nickDom.input.focus();
+              }
+              this._nickDom.input.select();
+            }
           } catch (_) {}
-        }, 60);
+        };
+        focusInput();
+        if (typeof global.addEventListener === 'function') {
+          const onReleaseFocus = () => {
+            if (Date.now() - this._nickOpenedAt < 450) {
+              focusInput();
+            }
+          };
+          global.addEventListener('pointerup', onReleaseFocus, { once: true });
+          global.addEventListener('touchend', onReleaseFocus, { once: true });
+        }
+        global.setTimeout(focusInput, 60);
       }
     }
 
@@ -1485,7 +1507,11 @@
 
     _handleMenuPointerDown(px, py, pointerId) {
       if (pointInRect(px, py, this.uiRects.menuProfileBtn)) {
-        this.pressedBtn = 'profile';
+        this.pressedBtn = null;
+        this.activePointerId = null;
+        this.audio.playUiTap();
+        this._openNicknameEditor();
+        return;
       } else if (pointInRect(px, py, this.uiRects.menuPlayBtn)) {
         this.pressedBtn = 'play';
       } else if (pointInRect(px, py, this.uiRects.menuAccBtn)) {
@@ -5614,10 +5640,10 @@
 
       // Generous invisible touch hitbox so thumbs never miss the mini profile pill
       this.uiRects.menuProfileBtn = {
-        x: pillX - 6,
-        y: pillY - 6,
-        w: pillW + 12,
-        h: pillH + 12
+        x: pillX - 10,
+        y: pillY - 10,
+        w: pillW + 20,
+        h: pillH + 22
       };
 
       const cx = pillX + pillW * 0.5;
