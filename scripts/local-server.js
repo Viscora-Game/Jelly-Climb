@@ -12,11 +12,13 @@ const {
   sanitizeNickname,
   sanitizeMeters
 } = require('../lib/leaderboardStore');
+const { createProgressionStore } = require('../lib/progressionStore');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 const ENV_PATH = path.join(ROOT_DIR, '.env');
 const DATA_DIR = path.join(ROOT_DIR, 'data');
 const LOCAL_STORE_PATH = path.join(DATA_DIR, 'leaderboard.json');
+const LOCAL_PROGRESSION_PATH = path.join(DATA_DIR, 'progression.json');
 
 const MIME_TYPES = Object.freeze({
   '.html': 'text/html; charset=utf-8',
@@ -101,6 +103,39 @@ const store = createLeaderboardStore({
   storageLabel: 'local',
   getEntries: () => localEntries,
   setEntries: saveLocalStore
+});
+
+let localProgression = Object.create(null);
+
+function loadLocalProgression() {
+  try {
+    if (!fs.existsSync(LOCAL_PROGRESSION_PATH)) {
+      localProgression = Object.create(null);
+      return;
+    }
+    const raw = fs.readFileSync(LOCAL_PROGRESSION_PATH, 'utf8');
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      localProgression = parsed;
+    }
+  } catch (_) {
+    localProgression = Object.create(null);
+  }
+}
+
+function saveLocalProgression(map) {
+  localProgression = map;
+  try {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.writeFileSync(LOCAL_PROGRESSION_PATH, JSON.stringify(localProgression, null, 2), 'utf8');
+  } catch (_) {}
+}
+
+const progressionStore = createProgressionStore({
+  serverless: false,
+  storageLabel: 'local',
+  getRecords: () => localProgression,
+  setRecords: saveLocalProgression
 });
 
 function sendJson(res, statusCode, payload) {
@@ -247,6 +282,20 @@ async function handleRequest(req, res) {
       sendJson(res, out.status, out.body);
       return;
     }
+
+    if (pathname === '/api/progression' && req.method === 'GET') {
+      const playerId = parsedUrl.searchParams.get('playerId') || '';
+      const out = await progressionStore.getState(playerId);
+      sendJson(res, out.status, out.body);
+      return;
+    }
+
+    if (pathname === '/api/progression' && req.method === 'POST') {
+      const body = await readJsonBody(req);
+      const out = await progressionStore.handleAction(body);
+      sendJson(res, out.status, out.body);
+      return;
+    }
   } catch (err) {
     console.error('[api] Error handling', req.method, pathname, err);
     sendJson(res, 500, { ok: false, error: err.message || 'Internal Server Error' });
@@ -258,6 +307,7 @@ async function handleRequest(req, res) {
 
 async function startServer() {
   loadLocalStore();
+  loadLocalProgression();
   const col = await ensureMongoCollection({ serverless: false });
   const storageMode = col ? 'mongodb' : 'local';
 

@@ -100,6 +100,22 @@
       this.player = new JellyGame.Player();
       this.generator = new JellyGame.LevelGenerator();
       this.leaderboard = JellyGame.LeaderboardClient ? new JellyGame.LeaderboardClient() : null;
+      this.progression =
+        JellyGame.Progression && JellyGame.Progression.ProgressionClient
+          ? new JellyGame.Progression.ProgressionClient(
+              this.leaderboard ? this.leaderboard.playerId : ''
+            )
+          : null;
+      this.giftScrollY = 0;
+      this.giftDragging = false;
+      this.giftLastDragY = 0;
+      this.giftDragMoved = false;
+      this.giftToastMsg = '';
+      this.questTab = 'daily'; // 'daily' | 'quests'
+      this.questScrollY = 0;
+      this.questDragging = false;
+      this.questLastDragY = 0;
+      this.questDragMoved = false;
       this.lbTab = 'classic'; // 'classic' | 'rising'
       this.lbScrollY = 0;
       this.lbDragging = false;
@@ -244,6 +260,14 @@
         menuLbBtn: null,
         menuSetBtn: null,
         menuProfileBtn: null,
+        menuGiftBtn: null,
+        menuQuestBtn: null,
+        giftWell: null,
+        giftClaimBtn: null,
+        questWell: null,
+        questTabDailyBtn: null,
+        questTabPermanentBtn: null,
+        questClaimBtns: [],
         retryBtn: null,
         deathShopBtn: null,
         deathLbBtn: null,
@@ -261,6 +285,7 @@
         wardrobeTabHeadBtn: null,
         wardrobeTabFaceBtn: null,
         wardrobeTabBackBtn: null,
+        wardrobeTabSkinBtn: null,
         wardrobeTabPowersBtn: null,
         wardrobeTabRewardsBtn: null,
         wardrobeWell: null,
@@ -309,6 +334,18 @@
       this._setupInput();
       this._setupNicknameDomOverlay();
       this._syncMilestoneUnlocks({ silent: true });
+      if (this.progression) {
+        this.progression._onSyncCallback = (pState) => {
+          this._syncProgressionUnlockedItems(pState);
+        };
+        this._syncProgressionUnlockedItems(this.progression.state);
+        this.progression.recordStatMax('bestClassic', this.bestMeters);
+        this.progression.recordStatMax('bestRising', this.bestRisingMeters);
+        this.progression.recordStatMax('bestTempo', this.bestTempo);
+        this.progression.recordStatMax('totalCloseCalls', this.totalCloseCalls);
+        this.progression.recordStatMax('bossesDefeated', this.bossesDefeated);
+        this.progression.fetchState();
+      }
       if (!this.tutorialDone) {
         this.gameMode = 'tutorial';
         this.resetRun();
@@ -626,8 +663,34 @@
       };
     }
 
+    _syncProgressionUnlockedItems(pState) {
+      if (!pState || !Array.isArray(pState.unlockedRewards)) return;
+      let changed = false;
+      for (let i = 0; i < pState.unlockedRewards.length; i++) {
+        const id = pState.unlockedRewards[i];
+        if (id && !this.unlockedAccessories.has(id)) {
+          this.unlockedAccessories.add(id);
+          changed = true;
+        }
+      }
+      if (changed) {
+        this._saveUnlocked();
+      }
+    }
+
     _recordMissionProgress(type, value = 1) {
-      if (this.gameMode === 'tutorial' || !JellyGame.Missions) return;
+      if (this.gameMode === 'tutorial') return;
+      if (this.progression && value > 0) {
+        if (type === 'collectGems') this.progression.recordStatDelta('totalGems', value);
+        else if (type === 'climbMeters') {
+          this.progression.recordStatDelta('totalMeters', value);
+          this.progression.recordStatMax('bestClassic', this.bestMeters);
+          this.progression.recordStatMax('bestRising', this.bestRisingMeters);
+        } else if (type === 'closeCalls') this.progression.recordStatDelta('totalCloseCalls', value);
+        else if (type === 'launches') this.progression.recordStatDelta('totalLaunches', value);
+        else if (type === 'reachTempo') this.progression.recordStatMax('bestTempo', value);
+      }
+      if (!JellyGame.Missions) return;
       const newlyDone = JellyGame.Missions.recordProgress(type, value);
       if (newlyDone && newlyDone.length > 0) {
         const m = newlyDone[0];
@@ -1069,6 +1132,34 @@
           this._handlePauseTap(pt.x, pt.y);
           return;
         }
+        if (this.activeModal === 'gift') {
+          if (pointInRect(pt.x, pt.y, this.uiRects.giftWell)) {
+            this.giftDragging = true;
+            this.giftDragMoved = false;
+            this.giftLastDragY = pt.y;
+            this.activePointerId = e.pointerId;
+            try {
+              this.canvas.setPointerCapture(e.pointerId);
+            } catch (_) {}
+            return;
+          }
+          this._handleGiftTap(pt.x, pt.y);
+          return;
+        }
+        if (this.activeModal === 'quests') {
+          if (pointInRect(pt.x, pt.y, this.uiRects.questWell)) {
+            this.questDragging = true;
+            this.questDragMoved = false;
+            this.questLastDragY = pt.y;
+            this.activePointerId = e.pointerId;
+            try {
+              this.canvas.setPointerCapture(e.pointerId);
+            } catch (_) {}
+            return;
+          }
+          this._handleQuestsTap(pt.x, pt.y);
+          return;
+        }
 
         if (this.state === 'menu') {
           this._handleMenuPointerDown(pt.x, pt.y, e.pointerId);
@@ -1209,6 +1300,24 @@
           this._setMusicVolumeFromSliderX(pt.x);
           return;
         }
+        if (this.activeModal === 'gift' && this.giftDragging && e.pointerId === this.activePointerId) {
+          e.preventDefault();
+          const pt = this._toLogicalPoint(e.clientX, e.clientY);
+          const dy = pt.y - this.giftLastDragY;
+          if (Math.abs(dy) > 3) this.giftDragMoved = true;
+          this.giftLastDragY = pt.y;
+          this.giftScrollY = Math.max(0, this.giftScrollY - dy);
+          return;
+        }
+        if (this.activeModal === 'quests' && this.questDragging && e.pointerId === this.activePointerId) {
+          e.preventDefault();
+          const pt = this._toLogicalPoint(e.clientX, e.clientY);
+          const dy = pt.y - this.questLastDragY;
+          if (Math.abs(dy) > 3) this.questDragMoved = true;
+          this.questLastDragY = pt.y;
+          this.questScrollY = Math.max(0, this.questScrollY - dy);
+          return;
+        }
         if (this.activeModal || this.state === 'menu') return;
         if (e.pointerId !== this.activePointerId || !this.pointer.isDown) return;
         e.preventDefault();
@@ -1257,6 +1366,24 @@
           this.activePointerId = null;
           if (!canceled) {
             this.audio.playUiTap();
+          }
+          return;
+        }
+        if (this.activeModal === 'gift' && this.giftDragging && e.pointerId === this.activePointerId) {
+          this.giftDragging = false;
+          this.activePointerId = null;
+          if (!canceled && !this.giftDragMoved) {
+            const pt = this._toLogicalPoint(e.clientX, e.clientY);
+            this._handleGiftTap(pt.x, pt.y);
+          }
+          return;
+        }
+        if (this.activeModal === 'quests' && this.questDragging && e.pointerId === this.activePointerId) {
+          this.questDragging = false;
+          this.activePointerId = null;
+          if (!canceled && !this.questDragMoved) {
+            const pt = this._toLogicalPoint(e.clientX, e.clientY);
+            this._handleQuestsTap(pt.x, pt.y);
           }
           return;
         }
@@ -1327,6 +1454,12 @@
           } else if (this.activeModal === 'accessories') {
             e.preventDefault();
             this.wardrobeScrollY = Math.max(0, this.wardrobeScrollY + e.deltaY * 0.5);
+          } else if (this.activeModal === 'gift') {
+            e.preventDefault();
+            this.giftScrollY = Math.max(0, this.giftScrollY + e.deltaY * 0.5);
+          } else if (this.activeModal === 'quests') {
+            e.preventDefault();
+            this.questScrollY = Math.max(0, this.questScrollY + e.deltaY * 0.5);
           }
         },
         { passive: false }
@@ -1506,7 +1639,19 @@
     }
 
     _handleMenuPointerDown(px, py, pointerId) {
-      if (pointInRect(px, py, this.uiRects.menuProfileBtn)) {
+      if (pointInRect(px, py, this.uiRects.menuGiftBtn)) {
+        this.pressedBtn = null;
+        this.activePointerId = null;
+        this.audio.playUiTap();
+        this._openGiftModal();
+        return;
+      } else if (pointInRect(px, py, this.uiRects.menuQuestBtn)) {
+        this.pressedBtn = null;
+        this.activePointerId = null;
+        this.audio.playUiTap();
+        this._openQuestsModal();
+        return;
+      } else if (pointInRect(px, py, this.uiRects.menuProfileBtn)) {
         this.pressedBtn = null;
         this.activePointerId = null;
         this.audio.playUiTap();
@@ -1764,29 +1909,164 @@
       }
     }
 
+    _openGiftModal() {
+      this.giftScrollY = 0;
+      this.giftToastMsg = '';
+      this.modalAnim = 0;
+      this.activeModal = 'gift';
+      if (this.progression) {
+        this.progression.fetchState();
+      }
+    }
+
+    _openQuestsModal(preferredTab = null) {
+      if (preferredTab === 'daily' || preferredTab === 'quests') {
+        this.questTab = preferredTab;
+      } else if (
+        JellyGame.Missions &&
+        JellyGame.Missions.getUnclaimedCount &&
+        JellyGame.Missions.getUnclaimedCount() > 0
+      ) {
+        this.questTab = 'daily';
+      } else if (this.progression && this.progression.hasClaimableQuest()) {
+        this.questTab = 'quests';
+      }
+      this.questScrollY = 0;
+      this.modalAnim = 0;
+      this.activeModal = 'quests';
+      if (this.progression) {
+        this.progression.fetchState();
+      }
+    }
+
+    async _handleGiftTap(px, py) {
+      if (pointInRect(px, py, this.uiRects.modalCloseBtn)) {
+        this.audio.playUiTap();
+        this.activeModal = null;
+        return;
+      }
+      if (this.uiRects.modalPanel && !pointInRect(px, py, this.uiRects.modalPanel)) {
+        this.activeModal = null;
+        return;
+      }
+      if (pointInRect(px, py, this.uiRects.giftClaimBtn) && this.progression) {
+        if (!this.progression.hasClaimableGift() || this.progression.claiming) {
+          this.audio.playStick(300);
+          return;
+        }
+        const res = await this.progression.claimDailyGift();
+        if (res && res.ok && res.reward) {
+          const rw = res.reward;
+          if (rw.gems > 0) {
+            this.gems += rw.gems;
+            this.hudGemPulse = 1;
+            this._saveInt(STORAGE_KEYS.GEMS, this.gems);
+          }
+          if (rw.itemId) {
+            const hadBefore = this.unlockedAccessories.has(rw.itemId);
+            this.unlockedAccessories.add(rw.itemId);
+            this._saveUnlocked();
+            const acc = JellyGame.Accessories ? JellyGame.Accessories.getById(rw.itemId) : null;
+            if (acc && acc.slot && acc.slot !== 'none' && !hadBefore) {
+              this.equippedSlots[acc.slot] = acc.id;
+              this._saveEquippedSlots();
+              this._syncEquippedToLeaderboard();
+            }
+          }
+          const tr = this.t();
+          this.giftToastMsg = tr.giftClaimedMsg || 'REWARD CLAIMED!';
+          this.audio.playUnlock();
+          if (JellyGame.Haptics) JellyGame.Haptics.revive();
+        } else {
+          this.audio.playStick(300);
+        }
+      }
+    }
+
+    async _handleQuestsTap(px, py) {
+      if (pointInRect(px, py, this.uiRects.modalCloseBtn)) {
+        this.audio.playUiTap();
+        this.activeModal = null;
+        return;
+      }
+      if (this.uiRects.modalPanel && !pointInRect(px, py, this.uiRects.modalPanel)) {
+        this.activeModal = null;
+        return;
+      }
+      if (pointInRect(px, py, this.uiRects.questTabDailyBtn)) {
+        if (this.questTab !== 'daily') {
+          this.questTab = 'daily';
+          this.questScrollY = 0;
+          this.audio.playUiTap();
+        }
+        return;
+      }
+      if (pointInRect(px, py, this.uiRects.questTabPermanentBtn)) {
+        if (this.questTab !== 'quests') {
+          this.questTab = 'quests';
+          this.questScrollY = 0;
+          this.audio.playUiTap();
+        }
+        return;
+      }
+      if (this.uiRects.questWell && !pointInRect(px, py, this.uiRects.questWell)) {
+        return;
+      }
+      if (this.questTab === 'daily' && this.uiRects.missionClaimBtns && JellyGame.Missions) {
+        for (let i = 0; i < this.uiRects.missionClaimBtns.length; i++) {
+          const btn = this.uiRects.missionClaimBtns[i];
+          if (!pointInRect(px, py, btn.rect)) continue;
+          const reward = JellyGame.Missions.claimMission(btn.missionId);
+          if (reward > 0) {
+            this.gems += reward;
+            this.hudGemPulse = 1;
+            this._saveInt(STORAGE_KEYS.GEMS, this.gems);
+            if (this.audio.playMissionClaim) this.audio.playMissionClaim();
+            else this.audio.playUnlock();
+            if (JellyGame.Haptics) JellyGame.Haptics.closeCall();
+          }
+          return;
+        }
+      }
+      if (this.questTab === 'quests' && this.uiRects.questClaimBtns && this.progression) {
+        for (let i = 0; i < this.uiRects.questClaimBtns.length; i++) {
+          const btn = this.uiRects.questClaimBtns[i];
+          if (!pointInRect(px, py, btn.rect)) continue;
+          const res = await this.progression.claimQuest(btn.questId);
+          if (res && res.ok && res.rewardGems > 0) {
+            this.gems += res.rewardGems;
+            this.hudGemPulse = 1;
+            this._saveInt(STORAGE_KEYS.GEMS, this.gems);
+            if (this.audio.playMissionClaim) this.audio.playMissionClaim();
+            else this.audio.playUnlock();
+            if (JellyGame.Haptics) JellyGame.Haptics.revive();
+          } else {
+            this.audio.playStick(300);
+          }
+          return;
+        }
+      }
+    }
+
     _openAccessoriesDrawer(preferredTab = null) {
       if (
         preferredTab === 'head' ||
         preferredTab === 'face' ||
         preferredTab === 'back' ||
-        preferredTab === 'powers' ||
-        preferredTab === 'rewards'
+        preferredTab === 'skin' ||
+        preferredTab === 'powers'
       ) {
         this.wardrobeTab = preferredTab;
-      } else if (this.unseenRewards.size > 0 || this.runUnlockedGear.length > 0) {
-        this.wardrobeTab = 'rewards';
       } else if (
         this.wardrobeTab !== 'head' &&
         this.wardrobeTab !== 'face' &&
         this.wardrobeTab !== 'back' &&
-        this.wardrobeTab !== 'powers' &&
-        this.wardrobeTab !== 'rewards'
+        this.wardrobeTab !== 'skin' &&
+        this.wardrobeTab !== 'powers'
       ) {
         this.wardrobeTab = 'head';
       }
-      if (this.wardrobeTab === 'rewards') {
-        this.unseenRewards.clear();
-      }
+      this.unseenRewards.clear();
       this.wardrobeScrollY = 0;
       this.modalAnim = 0;
       this.wardrobePreviewBounce = 0.7;
@@ -1831,8 +2111,8 @@
         ['wardrobeTabHeadBtn', 'head'],
         ['wardrobeTabFaceBtn', 'face'],
         ['wardrobeTabBackBtn', 'back'],
-        ['wardrobeTabPowersBtn', 'powers'],
-        ['wardrobeTabRewardsBtn', 'rewards']
+        ['wardrobeTabSkinBtn', 'skin'],
+        ['wardrobeTabPowersBtn', 'powers']
       ];
       for (let i = 0; i < tabMap.length; i++) {
         const [rectKey, tabKey] = tabMap[i];
@@ -1957,6 +2237,9 @@
         if (this.unlockedAccessories.has(acc.id)) {
           this._toggleEquipGearItem(acc);
           this.audio.playCollect(false);
+        } else if (acc.unlockType === 'calendar') {
+          this.audio.playUiTap();
+          this._openGiftModal();
         } else if (acc.unlockType !== 'milestone' && this.gems >= acc.cost) {
           this.gems -= acc.cost;
           this._saveInt(STORAGE_KEYS.GEMS, this.gems);
@@ -3672,6 +3955,9 @@
       this.bossesDefeated += 1;
       this.runBossesDefeated += 1;
       this._saveInt(STORAGE_KEYS.BOSSES_DEFEATED, this.bossesDefeated);
+      if (this.progression) {
+        this.progression.recordBossDefeat(boss.def && boss.def.milestoneMeters);
+      }
       if (JellyGame.Review) JellyGame.Review.onBossDefeated();
       this._syncMilestoneUnlocks();
       this._recordMissionProgress('defeatBoss', 1);
@@ -4163,6 +4449,10 @@
         this._drawPrivacyModal(ctx);
       } else if (this.activeModal === 'pause') {
         this._drawPauseModal(ctx);
+      } else if (this.activeModal === 'gift') {
+        this._drawGiftModal(ctx);
+      } else if (this.activeModal === 'quests') {
+        this._drawQuestsModal(ctx);
       }
 
       ctx.restore();
@@ -5466,8 +5756,9 @@
       const ink = (Art && Art.PALETTE.INK) || '#1b1136';
       ctx.save();
 
-      // 0. Compact Top-Right Profile Pill with Quick Pencil Edit Badge
+      // 0. Compact Top-Right Profile Pill + Top-Left Gift & Quest Book Medallions
       this._drawMenuProfilePill(ctx);
+      this._drawMenuTopLeftButtons(ctx);
 
       // 1. Hand-lettered Cartoon Logo at top (echoing store icon)
       if (Art) {
@@ -5614,6 +5905,624 @@
         false
       );
 
+      ctx.restore();
+    }
+
+    _drawMenuTopLeftButtons(ctx) {
+      const Art = JellyGame.Art;
+      const ink = (Art && Art.PALETTE.INK) || '#1b1136';
+      const btnSize = 40;
+      const gap = 8;
+      const baseX = this.hudLeft + 10;
+      const baseY = this.hudTop + 8;
+
+      const giftRect = { x: baseX, y: baseY, w: btnSize, h: btnSize };
+      const questRect = { x: baseX + btnSize + gap, y: baseY, w: btnSize, h: btnSize };
+
+      // Generous touch hitboxes
+      this.uiRects.menuGiftBtn = { x: giftRect.x - 6, y: giftRect.y - 6, w: btnSize + 12, h: btnSize + 14 };
+      this.uiRects.menuQuestBtn = { x: questRect.x - 4, y: questRect.y - 6, w: btnSize + 10, h: btnSize + 14 };
+
+      const hasGiftBadge = Boolean(this.progression && this.progression.hasClaimableGift());
+      const dailyUnclaimed = JellyGame.Missions ? JellyGame.Missions.getUnclaimedCount() : 0;
+      const hasQuestBadge = Boolean(
+        dailyUnclaimed > 0 || (this.progression && this.progression.hasClaimableQuest())
+      );
+
+      ctx.save();
+
+      // 1. Gift Box Medallion (30-Day Calendar)
+      const gCx = giftRect.x + btnSize * 0.5;
+      const gCy = giftRect.y + btnSize * 0.5;
+      const giftWiggle = hasGiftBadge ? Math.sin(this.hintTime * 6.5) * 0.08 : 0;
+      ctx.save();
+      ctx.translate(gCx, gCy);
+      ctx.rotate(giftWiggle);
+      ctx.translate(-gCx, -gCy);
+
+      if (Art) {
+        Art.drawCartoonButton(ctx, giftRect.x, giftRect.y, btnSize, btnSize, hasGiftBadge ? 'gold' : 'slate', 14);
+      } else {
+        ctx.fillStyle = hasGiftBadge ? '#ffbe3b' : '#342863';
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 2.4;
+        roundRectPath(ctx, giftRect.x, giftRect.y, btnSize, btnSize, 14);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Cartoon Gift Box Icon
+      ctx.fillStyle = '#ff4f79';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.8;
+      roundRectPath(ctx, gCx - 9, gCy - 2, 18, 12, 3);
+      ctx.fill();
+      ctx.stroke();
+      // Lid
+      ctx.fillStyle = '#ff6b93';
+      roundRectPath(ctx, gCx - 10.5, gCy - 6.5, 21, 5.2, 2.2);
+      ctx.fill();
+      ctx.stroke();
+      // Golden vertical ribbon
+      ctx.fillStyle = '#ffe875';
+      ctx.fillRect(gCx - 2, gCy - 6.5, 4, 16.5);
+      ctx.strokeRect(gCx - 2, gCy - 6.5, 4, 16.5);
+      // Bow loops
+      ctx.beginPath();
+      ctx.ellipse(gCx - 3.6, gCy - 9.2, 3.6, 2.4, -0.35, 0, Math.PI * 2);
+      ctx.ellipse(gCx + 3.6, gCy - 9.2, 3.6, 2.4, 0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      if (hasGiftBadge) {
+        ctx.fillStyle = '#ff4757';
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(giftRect.x + btnSize - 3, giftRect.y + 4, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // 2. Quest Book Medallion (Daily + Permanent Boss/Climb Quests)
+      const qCx = questRect.x + btnSize * 0.5;
+      const qCy = questRect.y + btnSize * 0.5;
+      if (Art) {
+        Art.drawCartoonButton(ctx, questRect.x, questRect.y, btnSize, btnSize, 'slate', 14);
+      } else {
+        ctx.fillStyle = '#342863';
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 2.4;
+        roundRectPath(ctx, questRect.x, questRect.y, btnSize, btnSize, 14);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Cartoon Quest Grimoire / Book Icon
+      ctx.fillStyle = '#7c3aed';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.8;
+      roundRectPath(ctx, qCx - 9, qCy - 10.5, 18, 21, 3.5);
+      ctx.fill();
+      ctx.stroke();
+      // Left leather spine
+      ctx.fillStyle = '#4c1d95';
+      roundRectPath(ctx, qCx - 9, qCy - 10.5, 4.5, 21, 2.5);
+      ctx.fill();
+      ctx.stroke();
+      // Cream page edge at bottom
+      ctx.fillStyle = '#fff5d6';
+      roundRectPath(ctx, qCx - 4.5, qCy + 6.5, 13, 3.6, 1.5);
+      ctx.fill();
+      ctx.stroke();
+      // Golden bookmark ribbon + star emblem on cover
+      ctx.fillStyle = '#ffd147';
+      ctx.beginPath();
+      ctx.moveTo(qCx + 3.5, qCy - 10.5);
+      ctx.lineTo(qCx + 7, qCy - 10.5);
+      ctx.lineTo(qCx + 7, qCy - 2.5);
+      ctx.lineTo(qCx + 5.25, qCy - 4.5);
+      ctx.lineTo(qCx + 3.5, qCy - 2.5);
+      ctx.closePath();
+      ctx.fill();
+      // Cover emblem lines
+      ctx.strokeStyle = '#ffe875';
+      ctx.lineWidth = 1.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(qCx - 1.5, qCy - 2.5);
+      ctx.lineTo(qCx + 5.5, qCy - 2.5);
+      ctx.moveTo(qCx - 1.5, qCy + 1.5);
+      ctx.lineTo(qCx + 4, qCy + 1.5);
+      ctx.stroke();
+
+      if (hasQuestBadge) {
+        ctx.fillStyle = '#ff4757';
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(questRect.x + btnSize - 3, questRect.y + 4, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    _drawGiftModal(ctx) {
+      const tr = this.t();
+      const Art = JellyGame.Art;
+      const ink = (Art && Art.PALETTE.INK) || '#1b1136';
+      const accMod = JellyGame.Accessories;
+      const progMod = JellyGame.Progression;
+      const rewards = (progMod && progMod.CALENDAR_REWARDS) || [];
+      const cal =
+        (this.progression && this.progression.state && this.progression.state.calendar) || {
+          daysClaimed: 0,
+          cycle: 1,
+          canClaimToday: true,
+          nextDay: 1
+        };
+
+      const spring = this._easeOutBack(clamp(this.modalAnim, 0, 1));
+      const scale = 0.86 + 0.14 * spring;
+
+      ctx.save();
+      ctx.fillStyle = `rgba(17, 10, 38, ${0.76 * clamp(this.modalAnim * 1.5, 0, 1)})`;
+      this._fillViewportRect(ctx);
+
+      const panelW = 396;
+      const panelH = 626;
+      const panelX = (C.WIDTH - panelW) * 0.5;
+      const panelY = (C.HEIGHT - panelH) * 0.5;
+      this.uiRects.modalPanel = { x: panelX, y: panelY, w: panelW, h: panelH };
+
+      ctx.translate(C.WIDTH * 0.5, C.HEIGHT * 0.5);
+      ctx.scale(scale, scale);
+      ctx.translate(-C.WIDTH * 0.5, -C.HEIGHT * 0.5);
+
+      this._drawMonumentTablet(ctx, panelX, panelY, panelW, panelH, 26);
+
+      // Header title
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.font = `700 19px ${C.FONTS.DISPLAY}`;
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 4.4;
+      ctx.strokeStyle = ink;
+      const titleStr = tr.giftModalTitle || '30-DAY GIFTS';
+      ctx.strokeText(titleStr, panelX + 24, panelY + 34);
+      ctx.fillStyle = '#ffe875';
+      ctx.fillText(titleStr, panelX + 24, panelY + 34);
+
+      // Subtitle: Day X/30 + Online status
+      const onlineTag =
+        this.progression && this.progression.storageSource === 'mongodb'
+          ? tr.dbMongo || 'Online'
+          : tr.dbOffline || 'Offline';
+      ctx.font = `600 11px ${C.FONTS.UI}`;
+      ctx.fillStyle = '#d4c8ff';
+      ctx.fillText(
+        `${tr.giftDayLabel || 'DAY'} ${cal.daysClaimed}/30  •  ${onlineTag}`,
+        panelX + 24,
+        panelY + 56
+      );
+
+      // Close button
+      const closeSize = 36;
+      const closeX = panelX + panelW - closeSize - 16;
+      const closeY = panelY + 18;
+      this.uiRects.modalCloseBtn = { x: closeX, y: closeY, w: closeSize, h: closeSize };
+      this._drawCloseMedallion(ctx, closeX, closeY, closeSize);
+
+      // Scrollable 5x6 Grid Well
+      const wellX = panelX + 18;
+      const wellY = panelY + 74;
+      const wellW = panelW - 36;
+      const wellH = 464;
+      this.uiRects.giftWell = { x: wellX, y: wellY, w: wellW, h: wellH };
+
+      ctx.fillStyle = '#191138';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.4;
+      roundRectPath(ctx, wellX, wellY, wellW, wellH, 18);
+      ctx.fill();
+      ctx.stroke();
+
+      const cols = 5;
+      const gap = 7;
+      const pad = 9;
+      const tileW = (wellW - pad * 2 - gap * (cols - 1)) / cols;
+      const tileH = 74;
+      const rows = Math.ceil(rewards.length / cols);
+      const totalH = rows * tileH + Math.max(0, rows - 1) * gap + pad * 2;
+      const maxScroll = Math.max(0, totalH - wellH);
+      if (this.giftScrollY > maxScroll) this.giftScrollY = maxScroll;
+      if (this.giftScrollY < 0) this.giftScrollY = 0;
+
+      ctx.save();
+      roundRectPath(ctx, wellX + 2, wellY + 2, wellW - 4, wellH - 4, 16);
+      if (typeof ctx.clip === 'function') ctx.clip();
+
+      for (let i = 0; i < rewards.length; i++) {
+        const rw = rewards[i];
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        const tx = wellX + pad + col * (tileW + gap);
+        const ty = wellY + pad + row * (tileH + gap) - this.giftScrollY;
+        if (ty + tileH < wellY || ty > wellY + wellH) continue;
+
+        const isClaimed = rw.day <= cal.daysClaimed;
+        const isCurrent = cal.canClaimToday && rw.day === cal.nextDay;
+        const isSpecial = rw.type === 'item';
+        const isDay30 = rw.day === 30;
+
+        // Tile background
+        let bgCol = '#2a1e57';
+        let borderCol = ink;
+        if (isDay30) {
+          bgCol = '#471d68';
+          borderCol = '#ff6bd6';
+        } else if (isSpecial) {
+          bgCol = '#3b2466';
+          borderCol = '#ffd147';
+        }
+        if (isCurrent) {
+          bgCol = '#1c5e56';
+          borderCol = '#6affc9';
+        } else if (isClaimed) {
+          bgCol = '#1d163b';
+          borderCol = '#3d2f75';
+        }
+
+        ctx.fillStyle = bgCol;
+        ctx.strokeStyle = borderCol;
+        ctx.lineWidth = isCurrent || isSpecial ? 2.2 : 1.5;
+        roundRectPath(ctx, tx, ty, tileW, tileH, 11);
+        ctx.fill();
+        ctx.stroke();
+
+        // Day number header
+        ctx.fillStyle = isCurrent ? '#6affc9' : isSpecial ? '#ffe875' : '#b8a8eb';
+        ctx.font = `700 9.5px ${C.FONTS.DISPLAY}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(`${rw.day}`, tx + tileW * 0.5, ty + 4);
+
+        // Reward icon
+        const iconCx = tx + tileW * 0.5;
+        const iconCy = ty + 37;
+        ctx.save();
+        if (isClaimed) ctx.globalAlpha = 0.45;
+        if (isSpecial && rw.itemId && accMod) {
+          const acc = accMod.getById(rw.itemId);
+          if (acc && acc.id !== 'none') {
+            accMod.drawStandaloneCardIcon(ctx, acc, iconCx, iconCy, 12.5, this.hintTime);
+          }
+        } else {
+          this._drawGemEmblem(ctx, iconCx, iconCy, 9.5);
+        }
+        ctx.restore();
+
+        // Bottom label
+        ctx.font = `700 9.5px ${C.FONTS.DISPLAY}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        if (isClaimed) {
+          ctx.fillStyle = '#6affc9';
+          ctx.fillText('✓', tx + tileW * 0.5, ty + tileH - 4);
+        } else if (isDay30) {
+          ctx.fillStyle = '#ffe875';
+          ctx.fillText(tr.giftEpicTag || 'EPIC!', tx + tileW * 0.5, ty + tileH - 4, tileW - 6);
+        } else if (isSpecial) {
+          ctx.fillStyle = '#ffd147';
+          ctx.fillText(`+${rw.gems}`, tx + tileW * 0.5, ty + tileH - 4, tileW - 6);
+        } else {
+          ctx.fillStyle = '#fff8eb';
+          ctx.fillText(`+${rw.gems}`, tx + tileW * 0.5, ty + tileH - 4, tileW - 6);
+        }
+      }
+      ctx.restore();
+
+      // Bottom Claim CTA Button
+      const btnW = panelW - 44;
+      const btnH = 50;
+      const btnX = panelX + 22;
+      const btnY = panelY + panelH - btnH - 20;
+      this.uiRects.giftClaimBtn = { x: btnX, y: btnY, w: btnW, h: btnH };
+
+      const canClaim = Boolean(this.progression && this.progression.hasClaimableGift());
+      if (Art) {
+        Art.drawCartoonButton(ctx, btnX, btnY, btnW, btnH, canClaim ? 'green' : 'slate', 18, !canClaim);
+      } else {
+        ctx.fillStyle = canClaim ? '#15c98a' : '#3d2e75';
+        roundRectPath(ctx, btnX, btnY, btnW, btnH, 18);
+        ctx.fill();
+      }
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `700 15px ${C.FONTS.DISPLAY}`;
+      ctx.fillStyle = canClaim ? ink : '#c4b8f0';
+      const ctaText = canClaim
+        ? `${tr.giftClaimBtn || 'CLAIM DAY'} ${cal.nextDay}!`
+        : this.giftToastMsg || tr.giftClaimedToday || 'CLAIMED TODAY • SEE YOU TOMORROW!';
+      ctx.fillText(ctaText, btnX + btnW * 0.5, btnY + btnH * 0.5 + 1, btnW - 20);
+
+      ctx.restore();
+    }
+
+    _getPermanentQuestTitle(quest, tr) {
+      if (quest.kind === 'bossMeter') {
+        const tpl = tr.questBossMeterTpl || 'Defeat {m}m Boss {n}x';
+        return tpl.replace('{m}', String(quest.bossMeter)).replace('{n}', String(quest.target));
+      }
+      const map = tr.questStatLabels || {};
+      const tpl = map[quest.stat] || `${quest.stat} ${quest.target}`;
+      return tpl.replace('{n}', String(quest.target));
+    }
+
+    _drawQuestsModal(ctx) {
+      const tr = this.t();
+      const Art = JellyGame.Art;
+      const ink = (Art && Art.PALETTE.INK) || '#1b1136';
+      const activeTab = this.questTab === 'quests' ? 'quests' : 'daily';
+
+      const spring = this._easeOutBack(clamp(this.modalAnim, 0, 1));
+      const scale = 0.86 + 0.14 * spring;
+
+      ctx.save();
+      ctx.fillStyle = `rgba(17, 10, 38, ${0.76 * clamp(this.modalAnim * 1.5, 0, 1)})`;
+      this._fillViewportRect(ctx);
+
+      const panelW = 396;
+      const panelH = 610;
+      const panelX = (C.WIDTH - panelW) * 0.5;
+      const panelY = (C.HEIGHT - panelH) * 0.5;
+      this.uiRects.modalPanel = { x: panelX, y: panelY, w: panelW, h: panelH };
+
+      ctx.translate(C.WIDTH * 0.5, C.HEIGHT * 0.5);
+      ctx.scale(scale, scale);
+      ctx.translate(-C.WIDTH * 0.5, -C.HEIGHT * 0.5);
+
+      this._drawMonumentTablet(ctx, panelX, panelY, panelW, panelH, 26);
+
+      // Header Title
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.font = `700 20px ${C.FONTS.DISPLAY}`;
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 4.4;
+      ctx.strokeStyle = ink;
+      const titleStr = tr.questsModalTitle || 'QUEST BOOK';
+      ctx.strokeText(titleStr, panelX + 24, panelY + 36);
+      ctx.fillStyle = '#ffe875';
+      ctx.fillText(titleStr, panelX + 24, panelY + 36);
+
+      // Close Button
+      const closeSize = 36;
+      const closeX = panelX + panelW - closeSize - 16;
+      const closeY = panelY + 18;
+      this.uiRects.modalCloseBtn = { x: closeX, y: closeY, w: closeSize, h: closeSize };
+      this._drawCloseMedallion(ctx, closeX, closeY, closeSize);
+
+      // Two Tabs: DAILY | QUESTS
+      const tabX = panelX + 20;
+      const tabY = panelY + 68;
+      const tabW = panelW - 40;
+      const tabH = 38;
+      const halfW = (tabW - 8) * 0.5;
+
+      this.uiRects.questTabDailyBtn = { x: tabX, y: tabY, w: halfW, h: tabH };
+      this.uiRects.questTabPermanentBtn = { x: tabX + halfW + 8, y: tabY, w: halfW, h: tabH };
+
+      const tabDefs = [
+        {
+          key: 'daily',
+          x: tabX,
+          label: tr.questTabDaily || 'DAILY',
+          badge: JellyGame.Missions ? JellyGame.Missions.getUnclaimedCount() > 0 : false
+        },
+        {
+          key: 'quests',
+          x: tabX + halfW + 8,
+          label: tr.questTabPermanent || 'CHALLENGES',
+          badge: Boolean(this.progression && this.progression.hasClaimableQuest())
+        }
+      ];
+
+      for (const tb of tabDefs) {
+        const isOn = activeTab === tb.key;
+        if (Art) {
+          Art.drawCartoonButton(ctx, tb.x, tabY, halfW, tabH - 2, isOn ? 'gold' : 'slate', 14, !isOn);
+        }
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `700 12.5px ${C.FONTS.DISPLAY}`;
+        ctx.fillStyle = isOn ? ink : '#fff8eb';
+        ctx.fillText(tb.label, tb.x + halfW * 0.5, tabY + (tabH - 2) * 0.5 + (isOn ? 0.5 : 2));
+        if (tb.badge && !isOn) {
+          ctx.fillStyle = '#ff4757';
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(tb.x + halfW - 10, tabY + 8, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+
+      // Scrollable List Well
+      const wellX = panelX + 18;
+      const wellY = panelY + 118;
+      const wellW = panelW - 36;
+      const wellH = panelH - 138;
+      this.uiRects.questWell = { x: wellX, y: wellY, w: wellW, h: wellH };
+      this.uiRects.missionClaimBtns = [];
+      this.uiRects.questClaimBtns = [];
+
+      ctx.fillStyle = '#191138';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.4;
+      roundRectPath(ctx, wellX, wellY, wellW, wellH, 18);
+      ctx.fill();
+      ctx.stroke();
+
+      const pad = 10;
+      const rowH = 68;
+      const gap = 9;
+      const list =
+        activeTab === 'daily'
+          ? (JellyGame.Missions ? JellyGame.Missions.getMissions() : [])
+          : (JellyGame.Progression ? JellyGame.Progression.PERMANENT_QUESTS : []);
+
+      const totalH = list.length * rowH + Math.max(0, list.length - 1) * gap + pad * 2;
+      const maxScroll = Math.max(0, totalH - wellH);
+      if (this.questScrollY > maxScroll) this.questScrollY = maxScroll;
+      if (this.questScrollY < 0) this.questScrollY = 0;
+
+      ctx.save();
+      roundRectPath(ctx, wellX + 2, wellY + 2, wellW - 4, wellH - 4, 16);
+      if (typeof ctx.clip === 'function') ctx.clip();
+
+      for (let i = 0; i < list.length; i++) {
+        const item = list[i];
+        const rx = wellX + pad;
+        const ry = wellY + pad + i * (rowH + gap) - this.questScrollY;
+        const rw = wellW - pad * 2;
+        if (ry + rowH < wellY || ry > wellY + wellH) continue;
+
+        let label = '';
+        let prog = 0;
+        let target = item.target || 1;
+        let rewardGems = 0;
+        let claimed = false;
+
+        if (activeTab === 'daily') {
+          const tpl = (tr.missionLabels && tr.missionLabels[item.type]) || item.type;
+          label = tpl.replace('{n}', String(item.target));
+          prog = Math.min(target, item.progress || 0);
+          rewardGems = item.reward || 0;
+          claimed = Boolean(item.claimed);
+        } else {
+          label = this._getPermanentQuestTitle(item, tr);
+          prog = Math.min(target, this.progression ? this.progression.getQuestProgress(item) : 0);
+          rewardGems = item.rewardGems || 0;
+          claimed = Boolean(this.progression && this.progression.isQuestClaimed(item.id));
+        }
+
+        const ready = !claimed && prog >= target;
+        const ratio = clamp(prog / Math.max(1, target), 0, 1);
+
+        // Card body
+        ctx.fillStyle = claimed ? '#201742' : ready ? '#1e4d4a' : '#2a1f58';
+        ctx.strokeStyle = ready ? '#6affc9' : ink;
+        ctx.lineWidth = ready ? 2.2 : 1.8;
+        roundRectPath(ctx, rx, ry, rw, rowH, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        // Left icon well
+        const icx = rx + 26;
+        const icy = ry + rowH * 0.5;
+        ctx.fillStyle = '#1b1138';
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(icx, icy, 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        this._drawUiIcon(ctx, item.icon || 'star', icx, icy, 6.2, ready ? '#6affc9' : '#ffd147');
+
+        // Title
+        const textX = rx + 50;
+        const rightBtnW = 86;
+        const textMaxW = rw - 50 - rightBtnW - 14;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = claimed ? '#8f82bd' : '#fff8eb';
+        ctx.font = `700 12px ${C.FONTS.DISPLAY}`;
+        ctx.fillText(label, textX, ry + 22, textMaxW);
+
+        // Progress bar
+        const barW = textMaxW;
+        const barH = 14;
+        const barY = ry + 39;
+        ctx.fillStyle = '#150d30';
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1.5;
+        roundRectPath(ctx, textX, barY, barW, barH, 7);
+        ctx.fill();
+        ctx.stroke();
+
+        if (ratio > 0) {
+          const fillW = Math.max(10, (barW - 4) * ratio);
+          ctx.fillStyle = claimed ? '#56478c' : ready ? '#36f5b0' : '#ffd147';
+          roundRectPath(ctx, textX + 2, barY + 2, fillW, barH - 4, 5);
+          ctx.fill();
+        }
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#fff8eb';
+        ctx.font = `700 9.5px ${C.FONTS.DISPLAY}`;
+        ctx.fillText(`${prog} / ${target}`, textX + barW * 0.5, barY + barH * 0.5 + 0.5);
+
+        // Right Reward / Claim button
+        const bx = rx + rw - rightBtnW - 8;
+        const by = ry + (rowH - 36) * 0.5;
+        const bh = 36;
+        if (ready) {
+          if (Art) Art.drawCartoonButton(ctx, bx, by, rightBtnW, bh, 'green', 12);
+          ctx.font = `700 11.5px ${C.FONTS.DISPLAY}`;
+          this._drawUiRow(
+            ctx,
+            [
+              { text: tr.missionClaim || 'CLAIM', color: ink, gap: 3 },
+              { text: `+${rewardGems}`, color: ink }
+            ],
+            bx + rightBtnW * 0.5,
+            by + bh * 0.5 + 0.5,
+            'center',
+            ink,
+            rightBtnW - 8
+          );
+          if (activeTab === 'daily') {
+            this.uiRects.missionClaimBtns.push({ missionId: item.id, rect: { x: bx, y: by, w: rightBtnW, h: bh } });
+          } else {
+            this.uiRects.questClaimBtns.push({ questId: item.id, rect: { x: bx, y: by, w: rightBtnW, h: bh } });
+          }
+        } else if (claimed) {
+          ctx.fillStyle = '#1b133a';
+          roundRectPath(ctx, bx, by, rightBtnW, bh, 12);
+          ctx.fill();
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#6affc9';
+          ctx.font = `700 11px ${C.FONTS.DISPLAY}`;
+          ctx.fillText(tr.missionDone || 'DONE', bx + rightBtnW * 0.5, by + bh * 0.5 + 0.5);
+        } else {
+          ctx.fillStyle = '#1b133a';
+          ctx.strokeStyle = '#473680';
+          ctx.lineWidth = 1.5;
+          roundRectPath(ctx, bx, by, rightBtnW, bh, 12);
+          ctx.fill();
+          ctx.stroke();
+          ctx.font = `700 11.5px ${C.FONTS.DISPLAY}`;
+          this._drawUiRow(
+            ctx,
+            [
+              { text: `+${rewardGems}`, color: '#ffe875', gap: 3 },
+              { icon: 'gem', r: 4.2 }
+            ],
+            bx + rightBtnW * 0.5,
+            by + bh * 0.5 + 0.5,
+            'center',
+            '#ffe875',
+            rightBtnW - 8
+          );
+        }
+      }
+
+      ctx.restore();
       ctx.restore();
     }
 
@@ -8431,8 +9340,8 @@
         { key: 'head', rectKey: 'wardrobeTabHeadBtn', label: tr.tabHead || 'HATS' },
         { key: 'face', rectKey: 'wardrobeTabFaceBtn', label: tr.tabFace || 'GLASSES' },
         { key: 'back', rectKey: 'wardrobeTabBackBtn', label: tr.tabBack || 'BACK' },
-        { key: 'powers', rectKey: 'wardrobeTabPowersBtn', label: tr.tabPowers || 'POWERS', icon: 'spark', cyan: true },
-        { key: 'rewards', rectKey: 'wardrobeTabRewardsBtn', label: tr.rewardsTab || 'GOALS', icon: 'trophy', gold: true }
+        { key: 'skin', rectKey: 'wardrobeTabSkinBtn', label: tr.tabSkin || 'SKINS', gold: true },
+        { key: 'powers', rectKey: 'wardrobeTabPowersBtn', label: tr.tabPowers || 'POWERS', icon: 'spark', cyan: true }
       ];
 
       for (let i = 0; i < tabs.length; i++) {
@@ -9042,6 +9951,23 @@
         const badgeH = 24;
         const badgeX = cx + (cardW - badgeW) * 0.5;
         const badgeY = cy + 92;
+        if (acc.unlockType === 'calendar' && !unlocked) {
+          this._drawGearCardButton(
+            ctx,
+            badgeX,
+            badgeY,
+            badgeW,
+            badgeH,
+            false,
+            false,
+            false,
+            [
+              { icon: 'star', r: 3.9, color: '#ffe875', gap: 4 },
+              { text: `${tr.giftDayLabel || 'DAY'} ${acc.calendarDay || 7}`, color: '#ffe875' }
+            ]
+          );
+          return;
+        }
         this._drawGearCardButton(
           ctx,
           badgeX,

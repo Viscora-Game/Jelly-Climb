@@ -68,9 +68,26 @@
       cost: 0,
       milestone: Object.freeze({ stat: 'bestTempo', target: 5, bonusDrops: 18 })
     },
+    { id: 'catEye', name: 'Kedi Gözlüğü', slot: 'face', unlockType: 'drops', cost: 130 },
+    { id: 'pixelShades', name: 'Piksel Gözlük', slot: 'face', unlockType: 'drops', cost: 150 },
+    { id: 'aviator', name: 'Pilot Gözlüğü', slot: 'face', unlockType: 'drops', cost: 190 },
+    { id: 'cyberGoggles', name: 'Neon Siber', slot: 'face', unlockType: 'drops', cost: 240 },
+    { id: 'fireShades', name: 'Alev Gözlüğü', slot: 'face', unlockType: 'drops', cost: 280 },
+    {
+      id: 'starShades',
+      name: 'Yıldız Gözlük',
+      slot: 'face',
+      unlockType: 'calendar',
+      calendarDay: 7,
+      cost: 0
+    },
 
-    // --- BACK / WINGS (1 Drop Shop + 2 Skill Milestones) ---
+    // --- BACK / WINGS (Drop Shop + Milestones + Calendar Rewards) ---
     { id: 'cape', name: 'Kahraman Pelerini', slot: 'back', unlockType: 'drops', cost: 180 },
+    { id: 'butterflyWings', name: 'Kelebek Kanatları', slot: 'back', unlockType: 'drops', cost: 220 },
+    { id: 'starBooster', name: 'Yıldız Roketi', slot: 'back', unlockType: 'drops', cost: 260 },
+    { id: 'katana', name: 'Çift Katana', slot: 'back', unlockType: 'drops', cost: 290 },
+    { id: 'dragonWings', name: 'Ejder Kanatları', slot: 'back', unlockType: 'drops', cost: 320 },
     {
       id: 'jetpack',
       name: 'Sırt Roketi',
@@ -95,8 +112,24 @@
       cost: 0,
       milestone: Object.freeze({ stat: 'bossesDefeated', target: 5, bonusDrops: 80 })
     },
+    {
+      id: 'crystalWings',
+      name: 'Kristal Kanatlar',
+      slot: 'back',
+      unlockType: 'calendar',
+      calendarDay: 14,
+      cost: 0
+    },
+    {
+      id: 'shadowCape',
+      name: 'Gölge Pelerini',
+      slot: 'back',
+      unlockType: 'calendar',
+      calendarDay: 28,
+      cost: 0
+    },
 
-    // --- BODY SKINS (High-Altitude Sport Ball Milestone Skins!) ---
+    // --- BODY SKINS (Sport Milestones + Drop Shop + Calendar Epic/Legendary Skins!) ---
     {
       id: 'soccer',
       name: 'Futbol Topu',
@@ -128,6 +161,26 @@
       unlockType: 'milestone',
       cost: 0,
       milestone: Object.freeze({ stat: 'bestClassic', target: 2000, bonusDrops: 125 })
+    },
+    { id: 'watermelon', name: 'Karpuz Jel', slot: 'skin', unlockType: 'drops', cost: 280 },
+    { id: 'iceCrystal', name: 'Buz Kristali', slot: 'skin', unlockType: 'drops', cost: 350 },
+    { id: 'galaxy', name: 'Galaksi Gövde', slot: 'skin', unlockType: 'drops', cost: 450 },
+    { id: 'goldIngot', name: 'Saf Altın', slot: 'skin', unlockType: 'drops', cost: 600 },
+    {
+      id: 'magmaCore',
+      name: 'Magma Çekirdek',
+      slot: 'skin',
+      unlockType: 'calendar',
+      calendarDay: 21,
+      cost: 0
+    },
+    {
+      id: 'prismatic',
+      name: 'Prizmatik Gövde',
+      slot: 'skin',
+      unlockType: 'calendar',
+      calendarDay: 30,
+      cost: 0
     }
   ]);
 
@@ -159,8 +212,78 @@
       secondary: '#110d24',
       rim: '#fff8eb',
       glow: 'rgba(156, 138, 255, 0.52)'
+    }),
+    watermelon: Object.freeze({
+      light: '#ff9aa8',
+      primary: '#ff4f6d',
+      secondary: '#d9274a',
+      rim: '#1fa855',
+      glow: 'rgba(255, 79, 109, 0.45)'
+    }),
+    iceCrystal: Object.freeze({
+      light: '#e6fbff',
+      primary: '#7ce8ff',
+      secondary: '#38bdf8',
+      rim: '#0e7490',
+      glow: 'rgba(124, 232, 255, 0.58)'
+    }),
+    galaxy: Object.freeze({
+      light: '#818cf8',
+      primary: '#22154d',
+      secondary: '#12082e',
+      rim: '#c084fc',
+      glow: 'rgba(192, 132, 252, 0.56)'
+    }),
+    goldIngot: Object.freeze({
+      light: '#fff8b8',
+      primary: '#ffd43b',
+      secondary: '#e69500',
+      rim: '#945600',
+      glow: 'rgba(255, 212, 59, 0.62)'
+    }),
+    magmaCore: Object.freeze({
+      light: '#ff9f43',
+      primary: '#2d141c',
+      secondary: '#1a0a10',
+      rim: '#ff5e3a',
+      glow: 'rgba(255, 94, 58, 0.6)'
+    }),
+    prismatic: Object.freeze({
+      light: '#ffffff',
+      primary: '#ff6bd6',
+      secondary: '#48dbfb',
+      rim: '#ffe875',
+      glow: 'rgba(255, 224, 110, 0.62)'
     })
   });
+
+  function hslToHex(h, s, l) {
+    const hn = ((h % 360) + 360) % 360;
+    const c = (1 - Math.abs(2 * l - 1)) * s;
+    const x = c * (1 - Math.abs(((hn / 60) % 2) - 1));
+    const m = l - c / 2;
+    let r = 0, g = 0, b = 0;
+    if (hn < 60) { r = c; g = x; }
+    else if (hn < 120) { r = x; g = c; }
+    else if (hn < 180) { g = c; b = x; }
+    else if (hn < 240) { g = x; b = c; }
+    else if (hn < 300) { r = x; b = c; }
+    else { r = c; b = x; }
+    const toHex = (v) => Math.round((v + m) * 255).toString(16).padStart(2, '0');
+    return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+  }
+
+  function getPrismaticPalette(timeSec) {
+    const t = typeof timeSec === 'number' ? timeSec : Date.now() * 0.001;
+    const hue = (t * 72) % 360;
+    return {
+      light: hslToHex(hue + 24, 0.96, 0.84),
+      primary: hslToHex(hue, 0.92, 0.62),
+      secondary: hslToHex(hue + 48, 0.88, 0.46),
+      rim: hslToHex(hue + 140, 0.95, 0.68),
+      glow: `hsla(${Math.round(hue)}, 95%, 65%, 0.58)`
+    };
+  }
 
   const BY_ID = Object.create(null);
   for (let i = 0; i < ACCESSORIES.length; i++) {
@@ -240,6 +363,7 @@
   }
 
   function getSkinPalette(skinId) {
+    if (skinId === 'prismatic') return getPrismaticPalette();
     return (skinId && SKIN_PALETTES[skinId]) || null;
   }
 
@@ -461,6 +585,222 @@
         ctx.restore();
       }
 
+    } else if (id === 'crystalWings') {
+      const flap = Math.sin(time * 5.2) * 0.14;
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.scale(side, 1);
+        ctx.translate(r * 0.68, -2);
+        ctx.rotate(-0.18 + flap);
+
+        const grad = ctx.createLinearGradient(0, -16, 20, 12);
+        grad.addColorStop(0, '#e6fcff');
+        grad.addColorStop(0.5, '#67e8f9');
+        grad.addColorStop(1, '#818cf8');
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = '#1b1136';
+        ctx.lineWidth = 1.6;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, -2);
+        ctx.lineTo(14, -17);
+        ctx.lineTo(22, -7);
+        ctx.lineTo(13, -1);
+        ctx.lineTo(19, 6);
+        ctx.lineTo(9, 12);
+        ctx.lineTo(0, 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(2, -1);
+        ctx.lineTo(14, -12);
+        ctx.moveTo(3, 2);
+        ctx.lineTo(15, 5);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+    } else if (id === 'shadowCape') {
+      const flutter = Math.sin(time * 7.2) * 2.4;
+      ctx.save();
+      ctx.translate(0, r * 0.15);
+      const grad = ctx.createLinearGradient(0, -2, 0, r * 1.45);
+      grad.addColorStop(0, '#3b1d6a');
+      grad.addColorStop(0.55, '#1d0d3a');
+      grad.addColorStop(1, '#0b0518');
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = '#a855f7';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.72, 0);
+      ctx.quadraticCurveTo(-r * 1.05, r * 0.8, -r * 0.84 + flutter, r * 1.42);
+      ctx.lineTo(-r * 0.35 + flutter * 0.7, r * 1.18);
+      ctx.lineTo(0 + flutter * 0.5, r * 1.48);
+      ctx.lineTo(r * 0.35 + flutter * 0.7, r * 1.18);
+      ctx.lineTo(r * 0.84 + flutter, r * 1.42);
+      ctx.quadraticCurveTo(r * 1.05, r * 0.8, r * 0.72, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Tiny mystic stars on cloak
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.arc(-4 + flutter * 0.3, r * 0.68, 1.4, 0, Math.PI * 2);
+      ctx.arc(5 + flutter * 0.4, r * 0.92, 1.1, 0, Math.PI * 2);
+      ctx.arc(1 + flutter * 0.3, r * 0.45, 1.0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+    } else if (id === 'dragonWings') {
+      const flap = Math.sin(time * 6.4) * 0.16;
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.scale(side, 1);
+        ctx.translate(r * 0.65, -2);
+        ctx.rotate(-0.15 + flap);
+        const grad = ctx.createLinearGradient(0, -16, 22, 10);
+        grad.addColorStop(0, '#ff4757');
+        grad.addColorStop(1, '#7f1d1d');
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = '#1b1136';
+        ctx.lineWidth = 1.7;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, -1);
+        ctx.lineTo(13, -18);
+        ctx.lineTo(23, -10);
+        ctx.quadraticCurveTo(17, -2, 20, 4);
+        ctx.quadraticCurveTo(13, 3, 12, 10);
+        ctx.quadraticCurveTo(6, 6, 0, 7);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Wing bone ridge
+        ctx.strokeStyle = '#ff9f43';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(1, -1);
+        ctx.lineTo(13, -16);
+        ctx.lineTo(21, -10);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+    } else if (id === 'starBooster') {
+      ctx.save();
+      for (const side of [-1, 1]) {
+        const bx = side * (r * 0.72);
+        ctx.fillStyle = '#312e81';
+        ctx.strokeStyle = '#1b1136';
+        ctx.lineWidth = 1.5;
+        roundRectPath(ctx, bx - 4.2, -5, 8.4, 15, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Golden star emblem
+        ctx.fillStyle = '#ffd147';
+        drawStar(ctx, bx, 1, 3.2, 1.5);
+
+        // Glowing cyan-gold thruster flame
+        const flameH = 6 + Math.sin(time * 22 + side) * 2.5 + speedRatio * 6;
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.moveTo(bx - 3, 10);
+        ctx.lineTo(bx, 10 + flameH);
+        ctx.lineTo(bx + 3, 10);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#fff5bd';
+        ctx.beginPath();
+        ctx.moveTo(bx - 1.6, 10);
+        ctx.lineTo(bx, 10 + flameH * 0.62);
+        ctx.lineTo(bx + 1.6, 10);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+    } else if (id === 'katana') {
+      ctx.save();
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.rotate(side * 0.56);
+        // Steel blade sticking out below
+        ctx.fillStyle = '#e2e8f0';
+        ctx.strokeStyle = '#1b1136';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-2, -r * 1.1);
+        ctx.lineTo(2, -r * 1.1);
+        ctx.lineTo(1.6, r * 1.18);
+        ctx.lineTo(0, r * 1.38);
+        ctx.lineTo(-1.6, r * 1.18);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Wrapped hilt sticking out above shoulder
+        ctx.fillStyle = side < 0 ? '#ef4444' : '#3b82f6';
+        roundRectPath(ctx, -2.2, -r * 1.58, 4.4, 9.5, 1.5);
+        ctx.fill();
+        ctx.stroke();
+
+        // Gold tsuba guard
+        ctx.fillStyle = '#ffd147';
+        roundRectPath(ctx, -4.4, -r * 1.16, 8.8, 2.8, 1.2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+
+    } else if (id === 'butterflyWings') {
+      const flap = Math.sin(time * 8.5) * 0.2;
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.scale(side, 1);
+        ctx.translate(r * 0.62, -1);
+        ctx.rotate(-0.1 + flap);
+
+        const grad = ctx.createLinearGradient(0, -16, 20, 14);
+        grad.addColorStop(0, '#38bdf8');
+        grad.addColorStop(0.55, '#c084fc');
+        grad.addColorStop(1, '#f472b6');
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = '#1b1136';
+        ctx.lineWidth = 1.6;
+        // Upper wing lobe
+        ctx.beginPath();
+        ctx.moveTo(0, -2);
+        ctx.bezierCurveTo(10, -22, 26, -14, 18, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Lower wing lobe
+        ctx.beginPath();
+        ctx.moveTo(0, 1);
+        ctx.bezierCurveTo(18, 0, 19, 15, 5, 13);
+        ctx.quadraticCurveTo(1, 9, 0, 1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // White shimmer spots
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.beginPath();
+        ctx.arc(13, -8, 2.2, 0, Math.PI * 2);
+        ctx.arc(10, 6.5, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
     // ==================== FACE / EYEWEAR SLOT ====================
     } else if (id === 'glasses') {
       ctx.translate(eyeOffsetX, eyeOffsetY - 0.5);
@@ -677,6 +1017,169 @@
       ctx.fillStyle = '#ff6b9d';
       ctx.fillRect(-13.8, -1.6, 2, 3.2);
       ctx.fillRect(11.8, -1.6, 2, 3.2);
+
+    } else if (id === 'starShades') {
+      ctx.translate(eyeOffsetX, eyeOffsetY - 0.5);
+      // Gold bridge
+      ctx.strokeStyle = '#ffd147';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-2.5, -0.5);
+      ctx.lineTo(2.5, -0.5);
+      ctx.stroke();
+
+      for (const sx of [-6.8, 6.8]) {
+        ctx.fillStyle = '#ff5e99';
+        ctx.strokeStyle = '#ffd147';
+        ctx.lineWidth = 1.6;
+        drawStar(ctx, sx, 0, 6.4, 3.1);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.beginPath();
+        ctx.arc(sx - 1.5, -1.5, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+    } else if (id === 'catEye') {
+      ctx.translate(eyeOffsetX, eyeOffsetY - 0.5);
+      ctx.strokeStyle = '#ffd147';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-2.2, -0.6);
+      ctx.lineTo(2.2, -0.6);
+      ctx.stroke();
+
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.scale(side, 1);
+        ctx.fillStyle = '#ec4899';
+        ctx.strokeStyle = '#1b1136';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(2, -1.5);
+        ctx.quadraticCurveTo(6.5, -4.5, 13, -5.2);
+        ctx.quadraticCurveTo(11.5, 3.5, 6.5, 3.6);
+        ctx.quadraticCurveTo(2.5, 3.4, 2, -1.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Specular shine
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.beginPath();
+        ctx.ellipse(6.5, -1.4, 2.2, 0.9, -0.25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+    } else if (id === 'pixelShades') {
+      ctx.translate(eyeOffsetX, eyeOffsetY - 0.8);
+      ctx.fillStyle = '#0f172a';
+      // Top full bar
+      ctx.fillRect(-13, -3.5, 26, 2.6);
+      // Left & right stepped pixel lenses
+      ctx.fillRect(-11, -0.9, 8.8, 3);
+      ctx.fillRect(-9.2, 2.1, 5.2, 2);
+      ctx.fillRect(2.2, -0.9, 8.8, 3);
+      ctx.fillRect(4.0, 2.1, 5.2, 2);
+      // Classic 8-bit white glint squares
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-9.5, -1.5, 2, 2);
+      ctx.fillRect(-7.5, 0.5, 2, 2);
+      ctx.fillRect(3.7, -1.5, 2, 2);
+      ctx.fillRect(5.7, 0.5, 2, 2);
+
+    } else if (id === 'aviator') {
+      ctx.translate(eyeOffsetX, eyeOffsetY - 0.5);
+      // Double gold nose bridge
+      ctx.strokeStyle = '#ffd147';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-2.5, -3.2);
+      ctx.lineTo(2.5, -3.2);
+      ctx.moveTo(-2.2, -1.2);
+      ctx.lineTo(2.2, -1.2);
+      ctx.stroke();
+
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.scale(side, 1);
+        const grad = ctx.createLinearGradient(2, -4, 11, 5);
+        grad.addColorStop(0, '#0ea5e9');
+        grad.addColorStop(0.55, '#1e3a8a');
+        grad.addColorStop(1, '#38bdf8');
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = '#ffd147';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(2, -3.2);
+        ctx.lineTo(11.4, -3.2);
+        ctx.quadraticCurveTo(12, 3.8, 7.6, 4.6);
+        ctx.quadraticCurveTo(2.4, 4.5, 2, -3.2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(4.2, -1.6);
+        ctx.lineTo(6.8, 2.2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+    } else if (id === 'cyberGoggles') {
+      ctx.translate(eyeOffsetX, eyeOffsetY - 0.5);
+      // Dark strap
+      ctx.fillStyle = '#1e1b4b';
+      ctx.fillRect(-13.5, -1.5, 27, 3);
+      for (const side of [-1, 1]) {
+        const gx = side * 6.2;
+        ctx.fillStyle = '#1b1136';
+        ctx.strokeStyle = side < 0 ? '#22d3ee' : '#f472b6';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(gx, 0, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = side < 0 ? '#67e8f9' : '#f9a8d4';
+        ctx.beginPath();
+        ctx.arc(gx, 0, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+    } else if (id === 'fireShades') {
+      ctx.translate(eyeOffsetX, eyeOffsetY - 0.5);
+      ctx.strokeStyle = '#ffd147';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-2, -0.5);
+      ctx.lineTo(2, -0.5);
+      ctx.stroke();
+
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.scale(side, 1);
+        const grad = ctx.createLinearGradient(2, -5, 13, 4);
+        grad.addColorStop(0, '#fff176');
+        grad.addColorStop(0.5, '#ff793f');
+        grad.addColorStop(1, '#ef4444');
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = '#1b1136';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(1.8, 0.5);
+        ctx.lineTo(4.2, -3.8);
+        ctx.lineTo(7.4, -2.2);
+        ctx.lineTo(10.6, -5.8);
+        ctx.lineTo(13.8, -1.8);
+        ctx.quadraticCurveTo(10.5, 4.2, 5.4, 3.8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
 
     // ==================== HEAD / HATS SLOT ====================
     } else if (id === 'leaf') {
@@ -1165,12 +1668,24 @@
     goggles: { rScale: 0.9, scale: 1.2, ox: 0, oy: 0.3 },
     monocle: { rScale: 1, scale: 1.22, ox: -6.2, oy: -3.8 },
     visor: { rScale: 1, scale: 1.04, ox: 0, oy: 1.0 },
+    starShades: { rScale: 1, scale: 1.04, ox: 0, oy: 1.0 },
+    catEye: { rScale: 1, scale: 1.08, ox: 0, oy: 1.2 },
+    pixelShades: { rScale: 1, scale: 1.02, ox: 0, oy: 1.0 },
+    aviator: { rScale: 1, scale: 1.08, ox: 0, oy: 0.6 },
+    cyberGoggles: { rScale: 1, scale: 1.04, ox: 0, oy: 0.6 },
+    fireShades: { rScale: 1, scale: 0.98, ox: 0, oy: 1.2 },
 
     // Back items
     cape: { rScale: 0.85, scale: 0.92, ox: 0, oy: -12.0 },
     jetpack: { rScale: 0.46, scale: 1.14, ox: 0, oy: -4.2 },
     wings: { rScale: 0.42, scale: 0.78, ox: 0, oy: 4.5 },
-    seraphWings: { rScale: 0.42, scale: 0.72, ox: 0, oy: 4.5 }
+    seraphWings: { rScale: 0.42, scale: 0.72, ox: 0, oy: 4.5 },
+    crystalWings: { rScale: 0.42, scale: 0.78, ox: 0, oy: 2.5 },
+    shadowCape: { rScale: 0.85, scale: 0.86, ox: 0, oy: -12.0 },
+    dragonWings: { rScale: 0.42, scale: 0.76, ox: 0, oy: 2.5 },
+    starBooster: { rScale: 0.52, scale: 1.04, ox: 0, oy: -3.0 },
+    katana: { rScale: 0.56, scale: 0.88, ox: 0, oy: 1.0 },
+    butterflyWings: { rScale: 0.42, scale: 0.76, ox: 0, oy: 2.0 }
   });
 
   /**
@@ -1179,7 +1694,7 @@
    */
   function drawBodySkin(ctx, skinId, r, standalone = false) {
     const ink = '#1b1136';
-    const pal = SKIN_PALETTES[skinId];
+    const pal = getSkinPalette(skinId);
     if (!pal) return false;
 
     ctx.save();
@@ -1350,6 +1865,139 @@
       ctx.textBaseline = 'middle';
       ctx.fillText('8', 0, discR * 0.08);
       ctx.restore();
+    } else if (skinId === 'watermelon') {
+      // Crisp green outer rind + pale pith ring
+      ctx.strokeStyle = '#1fa855';
+      ctx.lineWidth = Math.max(2.6, r * 0.24);
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.92, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#d9f99d';
+      ctx.lineWidth = Math.max(1.2, r * 0.09);
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.79, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Cute black watermelon seeds around perimeter
+      ctx.fillStyle = '#1b1136';
+      const seeds = standalone
+        ? [[-0.36, -0.25], [0.34, -0.28], [0, 0.06], [-0.32, 0.34], [0.34, 0.32]]
+        : [[-0.5, -0.45], [0.5, -0.45], [-0.52, 0.42], [0.52, 0.42], [0, 0.56]];
+      for (const [sx, sy] of seeds) {
+        ctx.save();
+        ctx.translate(sx * r, sy * r);
+        ctx.rotate(Math.atan2(sy, sx));
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r * 0.1, r * 0.055, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    } else if (skinId === 'iceCrystal') {
+      // Faceted diamond-ice planes
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.lineWidth = Math.max(1.1, r * 0.07);
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.8, -r * 0.3);
+      ctx.lineTo(0, -r * 0.78);
+      ctx.lineTo(r * 0.78, -r * 0.22);
+      ctx.lineTo(r * 0.45, r * 0.68);
+      ctx.lineTo(-r * 0.48, r * 0.65);
+      ctx.closePath();
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.5, -r * 0.52);
+      ctx.lineTo(0, -r * 0.78);
+      ctx.lineTo(r * 0.25, -r * 0.2);
+      ctx.lineTo(-r * 0.35, -r * 0.1);
+      ctx.closePath();
+      ctx.fill();
+    } else if (skinId === 'galaxy') {
+      // Swirl nebula band + twinkling starfield
+      const neb = ctx.createLinearGradient(-r, -r, r, r);
+      neb.addColorStop(0, 'rgba(56, 189, 248, 0.45)');
+      neb.addColorStop(0.5, 'rgba(192, 132, 252, 0.52)');
+      neb.addColorStop(1, 'rgba(244, 114, 182, 0.42)');
+      ctx.fillStyle = neb;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r * 0.96, r * 0.44, -0.55, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#fffbeb';
+      for (const [sx, sy, sr] of [
+        [-0.55, -0.42, 0.08],
+        [0.48, -0.52, 0.07],
+        [-0.44, 0.48, 0.06],
+        [0.54, 0.38, 0.085],
+        [0.12, -0.68, 0.055],
+        [-0.1, 0.66, 0.06]
+      ]) {
+        ctx.beginPath();
+        ctx.arc(sx * r, sy * r, Math.max(0.9, sr * r), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (skinId === 'goldIngot') {
+      // Gleaming 24k metallic gold diagonal sheen + sparkle star
+      const sweep = ((Date.now() * 0.0012) % 2.4) - 1.2;
+      ctx.fillStyle = 'rgba(255, 255, 235, 0.52)';
+      ctx.save();
+      ctx.rotate(-0.55);
+      ctx.fillRect(sweep * r * 1.4 - r * 0.18, -r * 1.3, r * 0.34, r * 2.6);
+      ctx.restore();
+
+      ctx.fillStyle = '#ffffff';
+      drawStar(ctx, -r * 0.42, -r * 0.42, r * 0.2, r * 0.07);
+    } else if (skinId === 'magmaCore') {
+      // Glowing molten lava cracks on dark obsidian body
+      const pulse = 0.72 + 0.28 * Math.sin(Date.now() * 0.006);
+      ctx.strokeStyle = `rgba(255, 118, 42, ${pulse})`;
+      ctx.lineWidth = Math.max(1.8, r * 0.12);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.85, -r * 0.3);
+      ctx.lineTo(-r * 0.38, -r * 0.52);
+      ctx.lineTo(0, -r * 0.85);
+      ctx.moveTo(r * 0.82, -r * 0.28);
+      ctx.lineTo(r * 0.42, -r * 0.48);
+      ctx.moveTo(-r * 0.72, r * 0.48);
+      ctx.lineTo(-r * 0.2, r * 0.62);
+      ctx.lineTo(r * 0.42, r * 0.48);
+      ctx.lineTo(r * 0.82, r * 0.3);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#fff176';
+      ctx.lineWidth = Math.max(0.9, r * 0.05);
+      ctx.stroke();
+    } else if (skinId === 'prismatic') {
+      // LEGENDARY live color-shifting prismatic rainbow body with iridescent bands & sparkles!
+      const t = Date.now() * 0.001;
+      const h0 = (t * 72) % 360;
+      const grad = ctx.createLinearGradient(-r, -r, r, r);
+      grad.addColorStop(0, hslToHex(h0, 0.96, 0.72));
+      grad.addColorStop(0.35, hslToHex(h0 + 70, 0.94, 0.64));
+      grad.addColorStop(0.7, hslToHex(h0 + 150, 0.94, 0.6));
+      grad.addColorStop(1, hslToHex(h0 + 230, 0.94, 0.66));
+      ctx.fillStyle = grad;
+      ctx.fillRect(-r * 1.3, -r * 1.3, r * 2.6, r * 2.6);
+
+      // Moving holographic prism sheen band
+      const band = Math.sin(t * 2.6) * r * 0.45;
+      ctx.save();
+      ctx.rotate(-0.6);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.36)';
+      ctx.fillRect(band - r * 0.22, -r * 1.4, r * 0.36, r * 2.8);
+      ctx.restore();
+
+      // Twinkling prismatic star highlights
+      ctx.fillStyle = '#ffffff';
+      const tw = 0.65 + 0.35 * Math.sin(t * 6);
+      ctx.globalAlpha = tw;
+      drawStar(ctx, -r * 0.44, -r * 0.44, r * 0.22, r * 0.07);
+      ctx.globalAlpha = 1 - tw * 0.45;
+      drawStar(ctx, r * 0.48, r * 0.42, r * 0.17, r * 0.06);
+      ctx.globalAlpha = 1;
     }
 
     // Unified lower-right cel-shadow crescent so every sport ball feels 3D & storybook-painted

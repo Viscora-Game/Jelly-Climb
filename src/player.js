@@ -1030,7 +1030,7 @@
       const eyeOffsetY = clamp(lookY * 3.4 + this.eyeLagY * 0.55, -4.6, 4.6);
       const eyeSpread = 5.6;
       const determined = strain > 0.28 || speedRatio > 0.45 || this.tempoTier >= 3;
-      const isDarkSkin = activeSkin === 'eightBall';
+      const isDarkSkin = activeSkin === 'eightBall' || activeSkin === 'galaxy' || activeSkin === 'magmaCore';
       const faceInk = isDarkSkin ? '#fff8eb' : inkCol;
 
       if (this.isBlinking) {

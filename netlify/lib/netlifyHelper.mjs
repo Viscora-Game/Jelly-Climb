@@ -66,4 +66,4 @@ export async function parseRequestJson(req) {
   }
 }
 
-export const { serverlessStore, sanitizePlayerId, sanitizeMode } = serverlessHelper;
+export const { serverlessStore, serverlessProgressionStore, sanitizePlayerId, sanitizeMode } = serverlessHelper;
