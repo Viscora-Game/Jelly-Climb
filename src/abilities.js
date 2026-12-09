@@ -53,6 +53,29 @@
       rescueLiftByLevel: Object.freeze([36, 52, 92, 128, 140, 178, 192, 224, 258, 296]),
       invulnSecByLevel: Object.freeze([1.4, 1.6, 1.9, 2.3, 2.5, 2.8, 3.1, 3.4, 3.7, 4.2]),
       shockwaveByLevel: Object.freeze([false, false, false, false, false, false, true, true, true, true])
+    },
+    {
+      id: 'flameRage',
+      kind: 'active',
+      trigger: 'anytime',
+      maxLevel: 10,
+      primaryColor: '#ff3b30',
+      accentColor: '#ffe875',
+      unlockCost: 550,
+      upgradeCosts: Object.freeze([280, 400, 540, 700, 880, 1080, 1300, 1550, 1850]),
+      cooldowns: Object.freeze([90, 83, 77, 70, 63, 57, 50, 43, 37, 30]),
+      durations: Object.freeze([3.0, 3.3, 3.7, 4.0, 4.3, 4.7, 5.0, 5.3, 5.7, 6.0])
+    },
+    {
+      id: 'dualCore',
+      kind: 'meta',
+      trigger: 'passive',
+      maxLevel: 1,
+      primaryColor: '#c084fc',
+      accentColor: '#ffe875',
+      unlockCost: 5555,
+      upgradeCosts: Object.freeze([]),
+      requiresMaxedCount: 2
     }
   ]);
 
@@ -75,6 +98,13 @@
     if (!def || !def.cooldowns) return 0;
     const idx = Math.max(0, Math.min(def.cooldowns.length - 1, clampLevel(level) - 1));
     return def.cooldowns[idx];
+  }
+
+  function getDuration(id, level) {
+    const def = getById(id);
+    if (!def || !def.durations) return 0;
+    const idx = Math.max(0, Math.min(def.durations.length - 1, clampLevel(level) - 1));
+    return def.durations[idx];
   }
 
   function getCharges(id, level) {
@@ -169,37 +199,69 @@
       ctx.ellipse(-r * 0.3, -r * 0.28, r * 0.18, r * 0.34, -0.35, 0, Math.PI * 2);
       ctx.fill();
     } else if (id === 'airDash') {
-      // Bold cartoon twin rocket chevrons with thick ink outlines
-      const s = size * 0.86;
-      for (let i = 0; i < 2; i++) {
-        const yOff = i === 0 ? -s * 0.24 : s * 0.36;
-        const traceChev = () => {
-          ctx.beginPath();
-          ctx.moveTo(-s * 0.8, yOff + s * 0.44);
-          ctx.lineTo(0, yOff - s * 0.32);
-          ctx.lineTo(s * 0.8, yOff + s * 0.44);
-        };
-        ctx.strokeStyle = ink;
-        ctx.lineWidth = i === 0 ? 7.2 : 6.2;
-        traceChev();
-        ctx.stroke();
+      // Dynamic stylized cartoon Double-Jump / Air-Dash curved wind-arrow emblem
+      const s = size * 0.92;
+      const pulse = Math.sin(time * 6) * 0.6;
+      ctx.save();
+      ctx.translate(0, pulse);
 
-        ctx.strokeStyle = i === 0 ? '#ffe875' : '#48dbfb';
-        ctx.lineWidth = i === 0 ? 3.8 : 3.1;
-        traceChev();
-        ctx.stroke();
-      }
+      // Sweeping lower wind-burst arc (shows mid-air redirect)
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 4.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(0, s * 0.24, s * 0.72, Math.PI * 0.16, Math.PI * 0.84);
+      ctx.stroke();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
 
-      // Comic speed puff dots
-      for (const sx of [-s * 0.56, s * 0.56]) {
-        ctx.fillStyle = '#ffffff';
-        ctx.strokeStyle = ink;
-        ctx.lineWidth = 1.6;
+      // Bold sculpted double-jump arrow silhouette
+      const traceArrow = (yOff, scale) => {
         ctx.beginPath();
-        ctx.arc(sx, s * 0.76, 2.3, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      }
+        ctx.moveTo(0, yOff - s * 0.66 * scale);
+        ctx.lineTo(s * 0.68 * scale, yOff + s * 0.08 * scale);
+        ctx.lineTo(s * 0.28 * scale, yOff + s * 0.02 * scale);
+        ctx.lineTo(s * 0.36 * scale, yOff + s * 0.42 * scale);
+        ctx.lineTo(0, yOff + s * 0.22 * scale);
+        ctx.lineTo(-s * 0.36 * scale, yOff + s * 0.42 * scale);
+        ctx.lineTo(-s * 0.28 * scale, yOff + s * 0.02 * scale);
+        ctx.lineTo(-s * 0.68 * scale, yOff + s * 0.08 * scale);
+        ctx.closePath();
+      };
+
+      // Secondary lower cyan booster arrow
+      ctx.fillStyle = '#38bdf8';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.4;
+      ctx.lineJoin = 'round';
+      traceArrow(s * 0.28, 0.72);
+      ctx.fill();
+      ctx.stroke();
+
+      // Primary upper gold-to-cyan heroic dash arrow
+      const aGrad = ctx.createLinearGradient(0, -s * 0.85, 0, s * 0.25);
+      aGrad.addColorStop(0, '#fff7b2');
+      aGrad.addColorStop(0.55, '#ffd147');
+      aGrad.addColorStop(1, '#38bdf8');
+      ctx.fillStyle = aGrad;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.6;
+      traceArrow(-s * 0.12, 0.96);
+      ctx.fill();
+      ctx.stroke();
+
+      // Crisp inner white highlight
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.62);
+      ctx.lineTo(s * 0.16, -s * 0.22);
+      ctx.lineTo(0, -s * 0.32);
+      ctx.lineTo(-s * 0.16, -s * 0.22);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
     } else if (id === 'chrono') {
       // Inked cartoon rewind clock badge + hourglass
       const r = size * 0.88;
@@ -271,6 +333,99 @@
       ctx.strokeStyle = '#ffd147';
       ctx.lineWidth = 2.8;
       ctx.stroke();
+    } else if (id === 'flameRage') {
+      // Blazing crimson-gold cartoon inferno flame with fierce eyes!
+      const s = size * 0.94;
+      const flicker = Math.sin(time * 12) * 0.6;
+
+      // Outer crimson-orange roaring flame silhouette
+      const fGrad = ctx.createLinearGradient(0, -s, 0, s * 0.85);
+      fGrad.addColorStop(0, '#ffe875');
+      fGrad.addColorStop(0.45, '#ff5e3a');
+      fGrad.addColorStop(1, '#b91c1c');
+      ctx.fillStyle = fGrad;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.4;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 1.02 + flicker);
+      ctx.quadraticCurveTo(s * 0.62, -s * 0.48, s * 0.52, -s * 0.14);
+      ctx.quadraticCurveTo(s * 0.86, -s * 0.34, s * 0.8, s * 0.22);
+      ctx.quadraticCurveTo(s * 0.72, s * 0.88, 0, s * 0.92);
+      ctx.quadraticCurveTo(-s * 0.72, s * 0.88, -s * 0.8, s * 0.22);
+      ctx.quadraticCurveTo(-s * 0.86, -s * 0.34, -s * 0.52, -s * 0.14);
+      ctx.quadraticCurveTo(-s * 0.62, -s * 0.48, 0, -s * 1.02 + flicker);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Inner bright gold core flame
+      ctx.fillStyle = '#fff5bd';
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.36);
+      ctx.quadraticCurveTo(s * 0.38, s * 0.08, s * 0.32, s * 0.55);
+      ctx.quadraticCurveTo(0, s * 0.76, -s * 0.32, s * 0.55);
+      ctx.quadraticCurveTo(-s * 0.38, s * 0.08, 0, -s * 0.36);
+      ctx.closePath();
+      ctx.fill();
+
+      // Fierce angry comic eyes on the flame!
+      ctx.fillStyle = ink;
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.38, s * 0.08);
+      ctx.lineTo(-s * 0.1, s * 0.22);
+      ctx.lineTo(-s * 0.34, s * 0.3);
+      ctx.closePath();
+      ctx.moveTo(s * 0.38, s * 0.08);
+      ctx.lineTo(s * 0.1, s * 0.22);
+      ctx.lineTo(s * 0.34, s * 0.3);
+      ctx.closePath();
+      ctx.fill();
+    } else if (id === 'dualCore') {
+      // Mythic Twin-Orbit Relic Emblem (2 interlocking golden-violet orbs + swap arrows!)
+      const s = size * 0.92;
+      const rot = time * 1.6;
+
+      // Glowing outer mythic ring
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 4.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 0.82, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = '#c084fc';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      // Twin orbiting relic spheres (cyan & crimson-gold)
+      const ox = Math.cos(rot) * s * 0.44;
+      const oy = Math.sin(rot) * s * 0.44;
+
+      // Orb 1
+      ctx.fillStyle = '#38bdf8';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(ox, oy, s * 0.36, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Orb 2
+      ctx.fillStyle = '#ffe875';
+      ctx.beginPath();
+      ctx.arc(-ox, -oy, s * 0.36, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Center diamond core
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.24);
+      ctx.lineTo(s * 0.2, 0);
+      ctx.lineTo(0, s * 0.24);
+      ctx.lineTo(-s * 0.2, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
     }
 
     ctx.restore();
@@ -282,6 +437,7 @@
     getById,
     clampLevel,
     getCooldown,
+    getDuration,
     getCharges,
     getAngelSpec,
     getNextUpgradeCost,

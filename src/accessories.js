@@ -13,109 +13,120 @@
 
   // Balanced arcade progression across Head (8), Face/Eyewear (7), and Back/Aura (3)
   const ACCESSORIES = Object.freeze([
-    // --- HEAD / HATS (6 Drop Shop + 2 Skill Milestones) ---
-    { id: 'leaf', name: 'Minik Filiz', slot: 'head', unlockType: 'drops', cost: 15 },
-    { id: 'headband', name: 'Ninja Bandı', slot: 'head', unlockType: 'drops', cost: 35 },
-    { id: 'cap', name: 'Sokak Şapkası', slot: 'head', unlockType: 'drops', cost: 60 },
-    { id: 'beanie', name: 'Pervane Şapka', slot: 'head', unlockType: 'drops', cost: 95 },
-    { id: 'wizard', name: 'Büyücü Şapkası', slot: 'head', unlockType: 'drops', cost: 140 },
-    { id: 'crown', name: 'Altın Taç', slot: 'head', unlockType: 'drops', cost: 220 },
+    // --- HEAD / HATS ---
+    { id: 'leaf', name: 'Minik Filiz', slot: 'head', rarity: 'common', unlockType: 'drops', cost: 80 },
+    { id: 'headband', name: 'Ninja Bandı', slot: 'head', rarity: 'common', unlockType: 'drops', cost: 140 },
+    { id: 'cap', name: 'Sokak Şapkası', slot: 'head', rarity: 'common', unlockType: 'drops', cost: 180 },
+    { id: 'beanie', name: 'Pervane Şapka', slot: 'head', rarity: 'rare', unlockType: 'drops', cost: 280 },
+    { id: 'wizard', name: 'Büyücü Şapkası', slot: 'head', rarity: 'epic', unlockType: 'drops', cost: 680 },
+    { id: 'crown', name: 'Altın Taç', slot: 'head', rarity: 'legendary', unlockType: 'drops', cost: 1650 },
     {
       id: 'halo',
       name: 'Yıldız Halesi',
       slot: 'head',
+      rarity: 'rare',
       unlockType: 'milestone',
       cost: 0,
-      milestone: Object.freeze({ stat: 'bestClassic', target: 50, bonusDrops: 15 })
+      milestone: Object.freeze({ stat: 'bestClassic', target: 50, bonusDrops: 40 })
     },
     {
       id: 'horns',
       name: 'Cehennem Boynuzu',
       slot: 'head',
+      rarity: 'rare',
       unlockType: 'milestone',
       cost: 0,
-      milestone: Object.freeze({ stat: 'bestRising', target: 60, bonusDrops: 20 })
+      milestone: Object.freeze({ stat: 'bestRising', target: 60, bonusDrops: 50 })
     },
     {
       id: 'slimeCrown',
       name: 'Slime Tacı',
       slot: 'head',
+      rarity: 'epic',
       unlockType: 'milestone',
       cost: 0,
-      milestone: Object.freeze({ stat: 'bossesDefeated', target: 1, bonusDrops: 35 })
+      milestone: Object.freeze({ stat: 'bossesDefeated', target: 1, bonusDrops: 75 })
     },
     {
       id: 'pharaoh',
       name: 'Firavun Başlığı',
       slot: 'head',
+      rarity: 'epic',
       unlockType: 'milestone',
       cost: 0,
-      milestone: Object.freeze({ stat: 'bestClassic', target: 500, bonusDrops: 50 })
+      milestone: Object.freeze({ stat: 'bestClassic', target: 500, bonusDrops: 120 })
     },
 
-    // --- FACE / EYEWEAR (6 Drop Shop + 1 Skill Milestone) ---
-    { id: 'glasses', name: 'Havalı Gözlük', slot: 'face', unlockType: 'drops', cost: 20 },
-    { id: 'roundglasses', name: 'Bilgin Gözlüğü', slot: 'face', unlockType: 'drops', cost: 45 },
-    { id: 'heartglasses', name: 'Kalp Gözlük', slot: 'face', unlockType: 'drops', cost: 75 },
-    { id: 'shades', name: 'Üçgen Gözlük', slot: 'face', unlockType: 'drops', cost: 115 },
-    { id: 'goggles', name: 'Kaşif Gözlüğü', slot: 'face', unlockType: 'drops', cost: 165 },
-    { id: 'monocle', name: 'Altın Monokl', slot: 'face', unlockType: 'drops', cost: 210 },
+    // --- FACE / EYEWEAR ---
+    { id: 'glasses', name: 'Havalı Gözlük', slot: 'face', rarity: 'common', unlockType: 'drops', cost: 90 },
+    { id: 'roundglasses', name: 'Bilgin Gözlüğü', slot: 'face', rarity: 'common', unlockType: 'drops', cost: 150 },
+    { id: 'heartglasses', name: 'Kalp Gözlük', slot: 'face', rarity: 'rare', unlockType: 'drops', cost: 260 },
+    { id: 'shades', name: 'Üçgen Gözlük', slot: 'face', rarity: 'rare', unlockType: 'drops', cost: 340 },
+    { id: 'goggles', name: 'Kaşif Gözlüğü', slot: 'face', rarity: 'rare', unlockType: 'drops', cost: 420 },
+    { id: 'monocle', name: 'Altın Monokl', slot: 'face', rarity: 'epic', unlockType: 'drops', cost: 650 },
     {
       id: 'visor',
       name: 'Siber Vizör',
       slot: 'face',
+      rarity: 'epic',
       unlockType: 'milestone',
       cost: 0,
-      milestone: Object.freeze({ stat: 'bestTempo', target: 5, bonusDrops: 18 })
+      milestone: Object.freeze({ stat: 'bestTempo', target: 5, bonusDrops: 50 })
     },
-    { id: 'catEye', name: 'Kedi Gözlüğü', slot: 'face', unlockType: 'drops', cost: 130 },
-    { id: 'pixelShades', name: 'Piksel Gözlük', slot: 'face', unlockType: 'drops', cost: 150 },
-    { id: 'aviator', name: 'Pilot Gözlüğü', slot: 'face', unlockType: 'drops', cost: 190 },
-    { id: 'cyberGoggles', name: 'Neon Siber', slot: 'face', unlockType: 'drops', cost: 240 },
-    { id: 'fireShades', name: 'Alev Gözlüğü', slot: 'face', unlockType: 'drops', cost: 280 },
+    { id: 'catEye', name: 'Kedi Gözlüğü', slot: 'face', rarity: 'rare', unlockType: 'drops', cost: 320 },
+    { id: 'pixelShades', name: 'Piksel Gözlük', slot: 'face', rarity: 'rare', unlockType: 'drops', cost: 380 },
+    { id: 'aviator', name: 'Pilot Gözlüğü', slot: 'face', rarity: 'rare', unlockType: 'drops', cost: 460 },
+    { id: 'cyberGoggles', name: 'Neon Siber', slot: 'face', rarity: 'epic', unlockType: 'drops', cost: 740 },
+    { id: 'fireShades', name: 'Alev Gözlüğü', slot: 'face', rarity: 'epic', unlockType: 'drops', cost: 880 },
+    { id: 'cyclopsEye', name: 'Tek Göz', slot: 'face', rarity: 'epic', unlockType: 'drops', cost: 720 },
     {
       id: 'starShades',
       name: 'Yıldız Gözlük',
       slot: 'face',
+      rarity: 'rare',
       unlockType: 'calendar',
       calendarDay: 7,
       cost: 0
     },
 
-    // --- BACK / WINGS (Drop Shop + Milestones + Calendar Rewards) ---
-    { id: 'cape', name: 'Kahraman Pelerini', slot: 'back', unlockType: 'drops', cost: 180 },
-    { id: 'butterflyWings', name: 'Kelebek Kanatları', slot: 'back', unlockType: 'drops', cost: 220 },
-    { id: 'starBooster', name: 'Yıldız Roketi', slot: 'back', unlockType: 'drops', cost: 260 },
-    { id: 'katana', name: 'Çift Katana', slot: 'back', unlockType: 'drops', cost: 290 },
-    { id: 'dragonWings', name: 'Ejder Kanatları', slot: 'back', unlockType: 'drops', cost: 320 },
+    // --- BACK / WINGS ---
+    { id: 'cape', name: 'Kahraman Pelerini', slot: 'back', rarity: 'rare', unlockType: 'drops', cost: 380 },
+    { id: 'butterflyWings', name: 'Kelebek Kanatları', slot: 'back', rarity: 'rare', unlockType: 'drops', cost: 480 },
+    { id: 'starBooster', name: 'Yıldız Roketi', slot: 'back', rarity: 'epic', unlockType: 'drops', cost: 780 },
+    { id: 'katana', name: 'Çift Katana', slot: 'back', rarity: 'epic', unlockType: 'drops', cost: 920 },
+    { id: 'dragonWings', name: 'Ejder Kanatları', slot: 'back', rarity: 'legendary', unlockType: 'drops', cost: 1550 },
     {
       id: 'jetpack',
       name: 'Sırt Roketi',
       slot: 'back',
+      rarity: 'rare',
       unlockType: 'milestone',
       cost: 0,
-      milestone: Object.freeze({ stat: 'totalCloseCalls', target: 8, bonusDrops: 25 })
+      milestone: Object.freeze({ stat: 'totalCloseCalls', target: 8, bonusDrops: 60 })
     },
     {
       id: 'wings',
       name: 'Kozmik Kanatlar',
       slot: 'back',
+      rarity: 'epic',
       unlockType: 'milestone',
       cost: 0,
-      milestone: Object.freeze({ stat: 'bestClassic', target: 120, bonusDrops: 30 })
+      milestone: Object.freeze({ stat: 'bestClassic', target: 120, bonusDrops: 75 })
     },
     {
       id: 'seraphWings',
       name: 'İlahi Kanatlar',
       slot: 'back',
+      rarity: 'legendary',
       unlockType: 'milestone',
       cost: 0,
-      milestone: Object.freeze({ stat: 'bossesDefeated', target: 5, bonusDrops: 80 })
+      milestone: Object.freeze({ stat: 'bossesDefeated', target: 5, bonusDrops: 180 })
     },
     {
       id: 'crystalWings',
       name: 'Kristal Kanatlar',
       slot: 'back',
+      rarity: 'epic',
       unlockType: 'calendar',
       calendarDay: 14,
       cost: 0
@@ -124,52 +135,58 @@
       id: 'shadowCape',
       name: 'Gölge Pelerini',
       slot: 'back',
+      rarity: 'epic',
       unlockType: 'calendar',
       calendarDay: 28,
       cost: 0
     },
 
-    // --- BODY SKINS (Sport Milestones + Drop Shop + Calendar Epic/Legendary Skins!) ---
+    // --- BODY SKINS ---
     {
       id: 'soccer',
       name: 'Futbol Topu',
       slot: 'skin',
+      rarity: 'rare',
       unlockType: 'milestone',
       cost: 0,
-      milestone: Object.freeze({ stat: 'bestClassic', target: 750, bonusDrops: 60 })
+      milestone: Object.freeze({ stat: 'bestClassic', target: 750, bonusDrops: 120 })
     },
     {
       id: 'basketball',
       name: 'Basketbol Topu',
       slot: 'skin',
+      rarity: 'epic',
       unlockType: 'milestone',
       cost: 0,
-      milestone: Object.freeze({ stat: 'bestClassic', target: 1250, bonusDrops: 80 })
+      milestone: Object.freeze({ stat: 'bestClassic', target: 1250, bonusDrops: 180 })
     },
     {
       id: 'tennis',
       name: 'Tenis Topu',
       slot: 'skin',
+      rarity: 'epic',
       unlockType: 'milestone',
       cost: 0,
-      milestone: Object.freeze({ stat: 'bestClassic', target: 1500, bonusDrops: 100 })
+      milestone: Object.freeze({ stat: 'bestClassic', target: 1500, bonusDrops: 220 })
     },
     {
       id: 'eightBall',
       name: 'Bilardo 8 Topu',
       slot: 'skin',
+      rarity: 'legendary',
       unlockType: 'milestone',
       cost: 0,
-      milestone: Object.freeze({ stat: 'bestClassic', target: 2000, bonusDrops: 125 })
+      milestone: Object.freeze({ stat: 'bestClassic', target: 2000, bonusDrops: 300 })
     },
-    { id: 'watermelon', name: 'Karpuz Jel', slot: 'skin', unlockType: 'drops', cost: 280 },
-    { id: 'iceCrystal', name: 'Buz Kristali', slot: 'skin', unlockType: 'drops', cost: 350 },
-    { id: 'galaxy', name: 'Galaksi Gövde', slot: 'skin', unlockType: 'drops', cost: 450 },
-    { id: 'goldIngot', name: 'Saf Altın', slot: 'skin', unlockType: 'drops', cost: 600 },
+    { id: 'watermelon', name: 'Karpuz Jel', slot: 'skin', rarity: 'rare', unlockType: 'drops', cost: 450 },
+    { id: 'iceCrystal', name: 'Buz Kristali', slot: 'skin', rarity: 'epic', unlockType: 'drops', cost: 850 },
+    { id: 'galaxy', name: 'Galaksi Gövde', slot: 'skin', rarity: 'epic', unlockType: 'drops', cost: 1150 },
+    { id: 'goldIngot', name: 'Saf Altın', slot: 'skin', rarity: 'legendary', unlockType: 'drops', cost: 2200 },
     {
       id: 'magmaCore',
       name: 'Magma Çekirdek',
       slot: 'skin',
+      rarity: 'epic',
       unlockType: 'calendar',
       calendarDay: 21,
       cost: 0
@@ -178,6 +195,7 @@
       id: 'prismatic',
       name: 'Prizmatik Gövde',
       slot: 'skin',
+      rarity: 'legendary',
       unlockType: 'calendar',
       calendarDay: 30,
       cost: 0
@@ -357,6 +375,24 @@
     return active.length > 0 ? active.join('+') : 'none';
   }
 
+  const OPAQUE_EYEWEAR = new Set([
+    'glasses',
+    'shades',
+    'visor',
+    'starShades',
+    'catEye',
+    'pixelShades',
+    'aviator',
+    'cyberGoggles',
+    'fireShades',
+    'cyclopsEye'
+  ]);
+
+  function hidesEyes(spec) {
+    const slots = normalizeSlots(spec);
+    return OPAQUE_EYEWEAR.has(slots.face);
+  }
+
   function getActiveSkin(spec) {
     const slots = normalizeSlots(spec);
     return slots.skin !== 'none' ? slots.skin : null;
@@ -462,39 +498,58 @@
     } else if (id === 'jetpack') {
       for (const side of [-1, 1]) {
         ctx.save();
-        ctx.translate(side * (r * 0.94), 1);
+        ctx.translate(side * (r * 1.12), 2);
+        ctx.rotate(side * 0.12);
 
-        // Twin metallic thruster pods
-        const pGrad = ctx.createLinearGradient(-3, -9, 4, 8);
-        pGrad.addColorStop(0, '#dbeafe');
-        pGrad.addColorStop(0.5, '#64748b');
+        // Thick metallic retro rocket tank sticking boldly out on sides
+        const pGrad = ctx.createLinearGradient(-4.5, -10, 5, 9);
+        pGrad.addColorStop(0, '#f1f5f9');
+        pGrad.addColorStop(0.45, '#94a3b8');
         pGrad.addColorStop(1, '#334155');
         ctx.fillStyle = pGrad;
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 1.4;
-        roundRectPath(ctx, -3.5, -8, 7, 15, 3);
+        ctx.strokeStyle = '#1b1136';
+        ctx.lineWidth = 1.9;
+        roundRectPath(ctx, -4.6, -10, 9.2, 18, 4.2);
         ctx.fill();
         ctx.stroke();
 
-        // Racing crimson stripe
-        ctx.fillStyle = '#ff4757';
-        ctx.fillRect(-2.5, -3, 5, 3);
-
-        // Pulsing thruster flame below nozzle
-        const flameLen = 6 + speedRatio * 7 + Math.sin(time * 24 + side) * 2.2;
-        ctx.fillStyle = '#ff9f43';
+        // Top silver dome cap
+        ctx.fillStyle = '#e2e8f0';
         ctx.beginPath();
-        ctx.moveTo(-2.6, 7);
-        ctx.lineTo(0, 7 + flameLen);
-        ctx.lineTo(2.6, 7);
+        ctx.arc(0, -10, 3.6, Math.PI, 0);
+        ctx.fill();
+        ctx.stroke();
+
+        // Bold crimson racing stripe + rivet
+        ctx.fillStyle = '#ff4757';
+        ctx.fillRect(-3.6, -4, 7.2, 4.2);
+
+        // Flared dark exhaust nozzle
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.moveTo(-3.2, 8);
+        ctx.lineTo(3.2, 8);
+        ctx.lineTo(4.4, 11.5);
+        ctx.lineTo(-4.4, 11.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Roaring orange-yellow cartoon jet flame
+        const flameLen = 9 + speedRatio * 9 + Math.sin(time * 24 + side) * 2.6;
+        ctx.fillStyle = '#ff793f';
+        ctx.beginPath();
+        ctx.moveTo(-3.6, 11.5);
+        ctx.lineTo(0, 11.5 + flameLen);
+        ctx.lineTo(3.6, 11.5);
         ctx.closePath();
         ctx.fill();
 
-        ctx.fillStyle = '#74f2ff';
+        ctx.fillStyle = '#ffe875';
         ctx.beginPath();
-        ctx.moveTo(-1.3, 7);
-        ctx.lineTo(0, 7 + flameLen * 0.55);
-        ctx.lineTo(1.3, 7);
+        ctx.moveTo(-1.8, 11.5);
+        ctx.lineTo(0, 11.5 + flameLen * 0.62);
+        ctx.lineTo(1.8, 11.5);
         ctx.closePath();
         ctx.fill();
 
@@ -633,8 +688,9 @@
       grad.addColorStop(0.55, '#1d0d3a');
       grad.addColorStop(1, '#0b0518');
       ctx.fillStyle = grad;
-      ctx.strokeStyle = '#a855f7';
-      ctx.lineWidth = 1.5;
+      // Thick outer ink rim + inner neon purple trim
+      ctx.strokeStyle = '#1b1136';
+      ctx.lineWidth = 3.2;
       ctx.beginPath();
       ctx.moveTo(-r * 0.72, 0);
       ctx.quadraticCurveTo(-r * 1.05, r * 0.8, -r * 0.84 + flutter, r * 1.42);
@@ -644,7 +700,10 @@
       ctx.lineTo(r * 0.84 + flutter, r * 1.42);
       ctx.quadraticCurveTo(r * 1.05, r * 0.8, r * 0.72, 0);
       ctx.closePath();
+      ctx.stroke();
       ctx.fill();
+      ctx.strokeStyle = '#c084fc';
+      ctx.lineWidth = 1.3;
       ctx.stroke();
 
       // Tiny mystic stars on cloak
@@ -695,35 +754,68 @@
     } else if (id === 'starBooster') {
       ctx.save();
       for (const side of [-1, 1]) {
-        const bx = side * (r * 0.72);
-        ctx.fillStyle = '#312e81';
+        ctx.save();
+        ctx.translate(side * (r * 1.18), 0);
+        ctx.scale(side, 1);
+
+        // Swept-out sci-fi space shuttle winglet fin
+        ctx.fillStyle = '#38bdf8';
         ctx.strokeStyle = '#1b1136';
-        ctx.lineWidth = 1.5;
-        roundRectPath(ctx, bx - 4.2, -5, 8.4, 15, 4);
+        ctx.lineWidth = 1.8;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(2, -4);
+        ctx.lineTo(11.5, 4);
+        ctx.lineTo(9.5, 11);
+        ctx.lineTo(2, 8);
+        ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
-        // Golden star emblem
-        ctx.fillStyle = '#ffd147';
-        drawStar(ctx, bx, 1, 3.2, 1.5);
-
-        // Glowing cyan-gold thruster flame
-        const flameH = 6 + Math.sin(time * 22 + side) * 2.5 + speedRatio * 6;
-        ctx.fillStyle = '#38bdf8';
+        // Sleek pointed cosmic space rocket pod (white/indigo hull)
+        const hullGrad = ctx.createLinearGradient(-4, -12, 5, 10);
+        hullGrad.addColorStop(0, '#ffffff');
+        hullGrad.addColorStop(0.55, '#c7d2fe');
+        hullGrad.addColorStop(1, '#4338ca');
+        ctx.fillStyle = hullGrad;
         ctx.beginPath();
-        ctx.moveTo(bx - 3, 10);
-        ctx.lineTo(bx, 10 + flameH);
-        ctx.lineTo(bx + 3, 10);
+        ctx.moveTo(0, -14.5);
+        ctx.quadraticCurveTo(5.2, -9, 5, 2);
+        ctx.lineTo(4.2, 10.5);
+        ctx.lineTo(-4.2, 10.5);
+        ctx.lineTo(-5, 2);
+        ctx.quadraticCurveTo(-5.2, -9, 0, -14.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Golden star emblem on hull
+        ctx.fillStyle = '#ffd147';
+        drawStar(ctx, 0, -1.5, 3.6, 1.6);
+
+        // Glowing plasma ring collar
+        ctx.fillStyle = '#22d3ee';
+        ctx.fillRect(-4.2, 7, 8.4, 2.4);
+
+        // Long electric-cyan + gold cosmic plasma jet
+        const flameH = 11 + Math.sin(time * 22 + side) * 3 + speedRatio * 9;
+        ctx.fillStyle = '#22d3ee';
+        ctx.beginPath();
+        ctx.moveTo(-3.6, 10.5);
+        ctx.lineTo(0, 10.5 + flameH);
+        ctx.lineTo(3.6, 10.5);
         ctx.closePath();
         ctx.fill();
 
         ctx.fillStyle = '#fff5bd';
         ctx.beginPath();
-        ctx.moveTo(bx - 1.6, 10);
-        ctx.lineTo(bx, 10 + flameH * 0.62);
-        ctx.lineTo(bx + 1.6, 10);
+        ctx.moveTo(-1.8, 10.5);
+        ctx.lineTo(0, 10.5 + flameH * 0.65);
+        ctx.lineTo(1.8, 10.5);
         ctx.closePath();
         ctx.fill();
+
+        ctx.restore();
       }
       ctx.restore();
 
@@ -829,29 +921,66 @@
       ctx.lineTo(7, 1.4);
       ctx.stroke();
     } else if (id === 'roundglasses') {
-      ctx.translate(eyeOffsetX, eyeOffsetY - 0.2);
+      // Polished cartoon Scholar Glasses: thick inked tortoise-gold rim, sky-glass sheen & temple arms
+      ctx.translate(eyeOffsetX, eyeOffsetY - 0.3);
+      const ink = '#1b1136';
+
+      // Temple arms tucking cleanly to the sides
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 3.0;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-10.5, -0.4);
+      ctx.lineTo(-13.4, -1.2);
+      ctx.moveTo(10.5, -0.4);
+      ctx.lineTo(13.4, -1.2);
+      ctx.stroke();
+
+      // Arched gold bridge with dark ink backing
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.arc(0, 0.2, 1.8, Math.PI, 0);
+      ctx.stroke();
+      ctx.strokeStyle = '#ffd147';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
 
       for (const side of [-1, 1]) {
-        ctx.fillStyle = 'rgba(116, 242, 255, 0.28)';
-        ctx.strokeStyle = '#ffd166';
-        ctx.lineWidth = 1.6;
+        const lx = side * 5.8;
+        // Soft sky-tinted translucent glass fill
+        ctx.fillStyle = 'rgba(125, 232, 255, 0.34)';
         ctx.beginPath();
-        ctx.arc(side * 5.6, 0.4, 4.5, 0, Math.PI * 2);
+        ctx.arc(lx, 0.2, 4.9, 0, Math.PI * 2);
         ctx.fill();
+
+        // Diagonal glass reflection sheen
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(lx - 2.6, -2.0);
+        ctx.lineTo(lx - 0.6, -3.2);
         ctx.stroke();
 
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+        // Thick outer comic ink rim + warm bronze-gold inner rim
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 3.2;
         ctx.beginPath();
-        ctx.arc(side * 5.6 - 1.5, -1.1, 1.1, 0, Math.PI * 2);
+        ctx.arc(lx, 0.2, 4.9, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(lx, 0.2, 4.9, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Tiny golden hinge stud at outer corner
+        ctx.fillStyle = '#ffe875';
+        ctx.beginPath();
+        ctx.arc(lx + side * 4.7, -0.4, 1.1, 0, Math.PI * 2);
         ctx.fill();
       }
-
-      // Thin arched bridge
-      ctx.strokeStyle = '#ffd166';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(0, 0.4, 1.4, Math.PI, 0);
-      ctx.stroke();
     } else if (id === 'heartglasses') {
       ctx.translate(eyeOffsetX, eyeOffsetY - 0.3);
 
@@ -1019,60 +1148,173 @@
       ctx.fillRect(11.8, -1.6, 2, 3.2);
 
     } else if (id === 'starShades') {
-      ctx.translate(eyeOffsetX, eyeOffsetY - 0.5);
-      // Gold bridge
-      ctx.strokeStyle = '#ffd147';
-      ctx.lineWidth = 2;
+      // Sleek, crisp popstar 5-point Star Sunglasses with thick ink contour & glossy ruby-violet lenses
+      ctx.translate(eyeOffsetX, eyeOffsetY - 0.4);
+      const ink = '#1b1136';
+
+      // Clean dark-inked golden nose bridge
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 3.6;
       ctx.beginPath();
-      ctx.moveTo(-2.5, -0.5);
-      ctx.lineTo(2.5, -0.5);
+      ctx.moveTo(-2.6, -0.4);
+      ctx.lineTo(2.6, -0.4);
+      ctx.stroke();
+      ctx.strokeStyle = '#ffd147';
+      ctx.lineWidth = 1.6;
       ctx.stroke();
 
-      for (const sx of [-6.8, 6.8]) {
-        ctx.fillStyle = '#ff5e99';
-        ctx.strokeStyle = '#ffd147';
-        ctx.lineWidth = 1.6;
-        drawStar(ctx, sx, 0, 6.4, 3.1);
+      for (const sx of [-6.6, 6.6]) {
+        ctx.save();
+        ctx.translate(sx, 0);
+        // Subtle outward popstar tilt
+        ctx.rotate(sx < 0 ? -0.08 : 0.08);
+
+        // Bold outer comic ink rim
+        ctx.fillStyle = ink;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 3.0;
+        ctx.lineJoin = 'round';
+        drawStar(ctx, 0, 0, 6.7, 3.6);
         ctx.stroke();
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+
+        // Crisp golden star frame
+        ctx.fillStyle = '#ffd147';
+        drawStar(ctx, 0, 0, 6.1, 3.3);
+
+        // Deep high-contrast royal violet-to-rose tinted star lens
+        const sGrad = ctx.createLinearGradient(-4, -5, 4, 5);
+        sGrad.addColorStop(0, '#ff4fa3');
+        sGrad.addColorStop(0.55, '#9333ea');
+        sGrad.addColorStop(1, '#31105c');
+        ctx.fillStyle = sGrad;
+        drawStar(ctx, 0, 0, 4.6, 2.45);
+
+        // Crisp diagonal white specular shine
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+        ctx.lineWidth = 1.35;
         ctx.beginPath();
-        ctx.arc(sx - 1.5, -1.5, 1.3, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(-2.0, -2.0);
+        ctx.lineTo(-0.2, -0.4);
+        ctx.stroke();
+        ctx.restore();
       }
+
+    } else if (id === 'cyclopsEye') {
+      // Single giant expressive cartoon Cyclops Eye right in the center of Jelly's face!
+      ctx.translate(eyeOffsetX, eyeOffsetY - 0.6);
+      const ink = '#1b1136';
+      const lookDx = clamp(lookX * 2.2, -2.4, 2.4);
+      const lookDy = clamp(lookY * 1.8, -2.0, 2.0);
+
+      // Soft outer eyelid shadow ring
+      ctx.fillStyle = 'rgba(27, 17, 54, 0.24)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0.8, 8.6, 7.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Big crisp white cartoon sclera with thick ink outline
+      ctx.fillStyle = '#fffdf7';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 7.8, 7.0, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Vibrant glowing turquoise-emerald iris tracking look direction
+      const irisGrad = ctx.createRadialGradient(lookDx - 1, lookDy - 1, 0.8, lookDx, lookDy, 4.4);
+      irisGrad.addColorStop(0, '#74f2ff');
+      irisGrad.addColorStop(0.6, '#0ea5e9');
+      irisGrad.addColorStop(1, '#1e3a8a');
+      ctx.fillStyle = irisGrad;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(lookDx, lookDy, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Deep dark pupil
+      ctx.fillStyle = ink;
+      ctx.beginPath();
+      ctx.arc(lookDx * 1.15, lookDy * 1.15, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Double glossy comic eye highlights
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(lookDx - 1.5, lookDy - 1.6, 1.45, 0, Math.PI * 2);
+      ctx.arc(lookDx + 1.5, lookDy + 1.3, 0.7, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Expressive upper eyelid brow arc
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(0, 0.2, 8.2, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
 
     } else if (id === 'catEye') {
       ctx.translate(eyeOffsetX, eyeOffsetY - 0.5);
-      ctx.strokeStyle = '#ffd147';
-      ctx.lineWidth = 1.6;
+      // Ink-backed gold bridge
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#1b1136';
+      ctx.lineWidth = 3.4;
       ctx.beginPath();
-      ctx.moveTo(-2.2, -0.6);
-      ctx.lineTo(2.2, -0.6);
+      ctx.moveTo(-2.6, -0.6);
+      ctx.lineTo(2.6, -0.6);
+      ctx.stroke();
+      ctx.strokeStyle = '#ffd147';
+      ctx.lineWidth = 1.5;
       ctx.stroke();
 
       for (const side of [-1, 1]) {
         ctx.save();
         ctx.scale(side, 1);
-        ctx.fillStyle = '#ec4899';
+        // Thick inked cat-eye outer frame
+        ctx.fillStyle = '#ff2e93';
         ctx.strokeStyle = '#1b1136';
-        ctx.lineWidth = 1.4;
+        ctx.lineWidth = 2.4;
+        ctx.lineJoin = 'round';
         ctx.beginPath();
-        ctx.moveTo(2, -1.5);
-        ctx.quadraticCurveTo(6.5, -4.5, 13, -5.2);
-        ctx.quadraticCurveTo(11.5, 3.5, 6.5, 3.6);
-        ctx.quadraticCurveTo(2.5, 3.4, 2, -1.5);
+        ctx.moveTo(1.8, -1.6);
+        ctx.quadraticCurveTo(6.8, -4.8, 13.6, -5.6);
+        ctx.quadraticCurveTo(11.8, 3.8, 6.6, 4.0);
+        ctx.quadraticCurveTo(2.2, 3.8, 1.8, -1.6);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
-        // Specular shine
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+
+        // Dark glossy plum-tint lens inside pink frame (pops on Coral & all colors!)
+        ctx.fillStyle = '#24103d';
         ctx.beginPath();
-        ctx.ellipse(6.5, -1.4, 2.2, 0.9, -0.25, 0, Math.PI * 2);
+        ctx.moveTo(3.1, -1.1);
+        ctx.quadraticCurveTo(6.8, -3.2, 11.4, -3.8);
+        ctx.quadraticCurveTo(10.2, 2.2, 6.5, 2.5);
+        ctx.quadraticCurveTo(3.4, 2.3, 3.1, -1.1);
+        ctx.closePath();
+        ctx.fill();
+
+        // Specular shine
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+        ctx.beginPath();
+        ctx.ellipse(6.4, -1.2, 2.2, 0.9, -0.25, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
 
     } else if (id === 'pixelShades') {
       ctx.translate(eyeOffsetX, eyeOffsetY - 0.8);
+      // Crisp subtle light outline so 8-bit shades also pop on dark skins (8-Ball / Galaxy / Magma)
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(-13.8, -4.3, 27.6, 4.2);
+      ctx.fillRect(-11.8, -0.9, 10.4, 3.8);
+      ctx.fillRect(-10.0, 2.1, 6.8, 2.8);
+      ctx.fillRect(1.4, -0.9, 10.4, 3.8);
+      ctx.fillRect(3.2, 2.1, 6.8, 2.8);
+
       ctx.fillStyle = '#0f172a';
       // Top full bar
       ctx.fillRect(-13, -3.5, 26, 2.6);
@@ -1090,39 +1332,48 @@
 
     } else if (id === 'aviator') {
       ctx.translate(eyeOffsetX, eyeOffsetY - 0.5);
-      // Double gold nose bridge
+      // Ink-backed double gold nose bridge
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#1b1136';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(-2.8, -3.3);
+      ctx.lineTo(2.8, -3.3);
+      ctx.moveTo(-2.4, -1.1);
+      ctx.lineTo(2.4, -1.1);
+      ctx.stroke();
       ctx.strokeStyle = '#ffd147';
       ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(-2.5, -3.2);
-      ctx.lineTo(2.5, -3.2);
-      ctx.moveTo(-2.2, -1.2);
-      ctx.lineTo(2.2, -1.2);
       ctx.stroke();
 
       for (const side of [-1, 1]) {
         ctx.save();
         ctx.scale(side, 1);
         const grad = ctx.createLinearGradient(2, -4, 11, 5);
-        grad.addColorStop(0, '#0ea5e9');
-        grad.addColorStop(0.55, '#1e3a8a');
+        grad.addColorStop(0, '#0f172a');
+        grad.addColorStop(0.55, '#1d4ed8');
         grad.addColorStop(1, '#38bdf8');
+        ctx.beginPath();
+        ctx.moveTo(1.8, -3.4);
+        ctx.lineTo(11.8, -3.4);
+        ctx.quadraticCurveTo(12.4, 4.0, 7.8, 4.8);
+        ctx.quadraticCurveTo(2.2, 4.7, 1.8, -3.4);
+        ctx.closePath();
+        // Thick outer comic ink rim so gold frame pops on Amber/Gold/Mint
+        ctx.strokeStyle = '#1b1136';
+        ctx.lineWidth = 3.4;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
         ctx.fillStyle = grad;
+        ctx.fill();
         ctx.strokeStyle = '#ffd147';
         ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(2, -3.2);
-        ctx.lineTo(11.4, -3.2);
-        ctx.quadraticCurveTo(12, 3.8, 7.6, 4.6);
-        ctx.quadraticCurveTo(2.4, 4.5, 2, -3.2);
-        ctx.closePath();
-        ctx.fill();
         ctx.stroke();
 
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.moveTo(4.2, -1.6);
+        ctx.moveTo(4.2, -1.8);
         ctx.lineTo(6.8, 2.2);
         ctx.stroke();
         ctx.restore();
@@ -1130,54 +1381,94 @@
 
     } else if (id === 'cyberGoggles') {
       ctx.translate(eyeOffsetX, eyeOffsetY - 0.5);
-      // Dark strap
-      ctx.fillStyle = '#1e1b4b';
-      ctx.fillRect(-13.5, -1.5, 27, 3);
+      // Bold dark strap with ink outline
+      ctx.fillStyle = '#1b1136';
+      roundRectPath(ctx, -14, -2.2, 28, 4.4, 2);
+      ctx.fill();
       for (const side of [-1, 1]) {
-        const gx = side * 6.2;
+        const gx = side * 6.4;
+        // Thick dark ink outer bezel so neon rim pops on Azure/Coral/Mint
         ctx.fillStyle = '#1b1136';
-        ctx.strokeStyle = side < 0 ? '#22d3ee' : '#f472b6';
-        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(gx, 0, 5.2, 0, Math.PI * 2);
+        ctx.arc(gx, 0, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#120a29';
+        ctx.strokeStyle = side < 0 ? '#22d3ee' : '#f472b6';
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        ctx.arc(gx, 0, 4.9, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
         ctx.fillStyle = side < 0 ? '#67e8f9' : '#f9a8d4';
         ctx.beginPath();
-        ctx.arc(gx, 0, 2.4, 0, Math.PI * 2);
+        ctx.arc(gx, 0, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(gx - 1.2, -1.2, 0.9, 0, Math.PI * 2);
         ctx.fill();
       }
 
     } else if (id === 'fireShades') {
-      ctx.translate(eyeOffsetX, eyeOffsetY - 0.5);
-      ctx.strokeStyle = '#ffd147';
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(-2, -0.5);
-      ctx.lineTo(2, -0.5);
-      ctx.stroke();
-
+      ctx.translate(eyeOffsetX, eyeOffsetY - 0.4);
+      // Sleek obsidian sporty flame shades with fiery swept-back temple crests
       for (const side of [-1, 1]) {
         ctx.save();
         ctx.scale(side, 1);
-        const grad = ctx.createLinearGradient(2, -5, 13, 4);
-        grad.addColorStop(0, '#fff176');
-        grad.addColorStop(0.5, '#ff793f');
-        grad.addColorStop(1, '#ef4444');
-        ctx.fillStyle = grad;
+        // Swept-back twin golden-crimson flame wings at outer temple
+        const flGrad = ctx.createLinearGradient(9, -6, 17, 2);
+        flGrad.addColorStop(0, '#fff176');
+        flGrad.addColorStop(0.5, '#ff793f');
+        flGrad.addColorStop(1, '#e11d48');
+        ctx.fillStyle = flGrad;
         ctx.strokeStyle = '#1b1136';
-        ctx.lineWidth = 1.4;
+        ctx.lineWidth = 1.5;
+        ctx.lineJoin = 'round';
         ctx.beginPath();
-        ctx.moveTo(1.8, 0.5);
-        ctx.lineTo(4.2, -3.8);
-        ctx.lineTo(7.4, -2.2);
-        ctx.lineTo(10.6, -5.8);
-        ctx.lineTo(13.8, -1.8);
-        ctx.quadraticCurveTo(10.5, 4.2, 5.4, 3.8);
+        ctx.moveTo(9.5, -2.6);
+        ctx.quadraticCurveTo(13.5, -6.2, 16.8, -5.0);
+        ctx.quadraticCurveTo(14.0, -2.4, 15.8, -1.0);
+        ctx.quadraticCurveTo(12.6, 1.0, 9.8, 1.6);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
+        ctx.restore();
+      }
+
+      // Bold obsidian wrap frame
+      ctx.fillStyle = '#1b1136';
+      roundRectPath(ctx, -12.6, -4.4, 25.2, 8.6, 3.6);
+      ctx.fill();
+
+      // Molten gold-to-crimson sport lenses
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.scale(side, 1);
+        const lensGrad = ctx.createLinearGradient(1.8, -3.5, 11, 3.5);
+        lensGrad.addColorStop(0, '#ffe875');
+        lensGrad.addColorStop(0.5, '#ff6b35');
+        lensGrad.addColorStop(1, '#be123c');
+        ctx.fillStyle = lensGrad;
+        ctx.beginPath();
+        ctx.moveTo(1.8, -3.0);
+        ctx.lineTo(11.0, -3.0);
+        ctx.quadraticCurveTo(11.4, 2.8, 7.6, 3.0);
+        ctx.lineTo(2.4, 2.5);
+        ctx.closePath();
+        ctx.fill();
+
+        // Crisp white comic diagonal gleam
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+        ctx.beginPath();
+        ctx.moveTo(4.0, -2.3);
+        ctx.lineTo(6.0, -2.3);
+        ctx.lineTo(4.6, 2.0);
+        ctx.lineTo(3.0, 2.0);
+        ctx.closePath();
+        ctx.fill();
         ctx.restore();
       }
 
@@ -1244,42 +1535,62 @@
       );
       ctx.stroke();
     } else if (id === 'cap') {
-      // Cool arcade street cap with angled brim
-      ctx.translate(eyeOffsetX * 0.25, -r + 3.5);
+      // Chunky cartoon street snapback cap hugging Jelly's crown cleanly
+      ctx.translate(eyeOffsetX * 0.22, -r + 5.2);
       const faceDir = lookX < -0.15 ? -1 : 1;
+      const ink = '#1b1136';
 
-      // Cap crown dome
-      const capGrad = ctx.createLinearGradient(0, -11, 0, 1);
-      capGrad.addColorStop(0, '#48dbfb');
-      capGrad.addColorStop(1, '#0984e3');
+      // Snug curved cap dome
+      const capGrad = ctx.createLinearGradient(-10, -13, 10, 2);
+      capGrad.addColorStop(0, '#38bdf8');
+      capGrad.addColorStop(0.6, '#0284c7');
+      capGrad.addColorStop(1, '#1e3a8a');
       ctx.fillStyle = capGrad;
-      ctx.strokeStyle = '#0c1d3d';
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.0;
+      ctx.lineJoin = 'round';
       ctx.beginPath();
-      ctx.arc(0, 0, 11.2, Math.PI, 0);
+      ctx.moveTo(-13.8, 0.5);
+      ctx.bezierCurveTo(-14.2, -11.5, -6.5, -14.2, 0, -14.2);
+      ctx.bezierCurveTo(6.5, -14.2, 14.2, -11.5, 13.8, 0.5);
+      ctx.quadraticCurveTo(0, -2.0, -13.8, 0.5);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Top button + bright emblem dot
-      ctx.fillStyle = '#ffd166';
-      ctx.beginPath();
-      ctx.arc(0, -11.5, 2, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(faceDir * 3.5, -5.2, 2.3, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Front visor brim
-      ctx.fillStyle = '#ff6b6b';
-      ctx.strokeStyle = '#0c1d3d';
+      // White front trucker panel patch + golden star emblem
+      ctx.fillStyle = '#fff8eb';
+      ctx.strokeStyle = ink;
       ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.moveTo(-11.2, 0);
-      ctx.lineTo(11.2 + faceDir * 6.5, 0.5);
-      ctx.quadraticCurveTo(faceDir * 10, 3.2, -11.2, 1.5);
+      ctx.moveTo(faceDir * -1.5, -0.5);
+      ctx.quadraticCurveTo(faceDir * 3.5, -12.8, faceDir * 9.5, -1.2);
+      ctx.quadraticCurveTo(faceDir * 4.0, -2.4, faceDir * -1.5, -0.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ff4757';
+      drawStar(ctx, faceDir * 4.2, -5.6, 2.7, 1.25);
+
+      // Top crown button
+      ctx.fillStyle = '#ffd147';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, -14.4, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Bold angled crimson snapback visor bill with dark underside
+      ctx.fillStyle = '#ff4757';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(faceDir * -13.6, 0.4);
+      ctx.quadraticCurveTo(faceDir * 2.0, -2.8, faceDir * 18.8, 0.2);
+      ctx.quadraticCurveTo(faceDir * 19.8, 2.6, faceDir * 15.8, 3.4);
+      ctx.quadraticCurveTo(faceDir * 2.5, 1.4, faceDir * -13.2, 1.8);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
@@ -1316,44 +1627,71 @@
       ctx.ellipse(-bladeWidth * 0.5, -14.5, Math.abs(bladeWidth * 0.5) + 1.5, 2.1, 0, 0, Math.PI * 2);
       ctx.fill();
     } else if (id === 'wizard') {
-      // Enchanted indigo pointed wizard hat with golden brim & star
-      ctx.translate(eyeOffsetX * 0.2, -r + 3);
+      // Iconic storybook Wizard Hat with wavy curved brim, bent pointed tip, gold buckle & sparkles
+      ctx.translate(eyeOffsetX * 0.2, -r + 5.0);
+      const ink = '#1b1136';
+      const tipSway = Math.sin(time * 3.5) * 1.1;
 
-      const wGrad = ctx.createLinearGradient(-8, -18, 8, 1);
-      wGrad.addColorStop(0, '#9b6bff');
-      wGrad.addColorStop(0.55, '#5f3dc4');
-      wGrad.addColorStop(1, '#2d1b69');
-
-      // Pointed arching cone
-      ctx.fillStyle = wGrad;
-      ctx.strokeStyle = '#150d38';
-      ctx.lineWidth = 1.5;
+      // Wide wavy curved brim sitting snugly over Jelly's dome
+      const brimGrad = ctx.createLinearGradient(-17, -2, 17, 4);
+      brimGrad.addColorStop(0, '#3b1d7a');
+      brimGrad.addColorStop(0.5, '#6d28d9');
+      brimGrad.addColorStop(1, '#2e1065');
+      ctx.fillStyle = brimGrad;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.0;
       ctx.lineJoin = 'round';
       ctx.beginPath();
-      ctx.moveTo(-9.5, 0);
-      ctx.quadraticCurveTo(-5, -11, 5.5, -17.5);
-      ctx.quadraticCurveTo(3.5, -9, 9.5, 0);
+      ctx.moveTo(-17.2, 1.5);
+      ctx.quadraticCurveTo(-8, -3.5, 0, -2.5);
+      ctx.quadraticCurveTo(8, -3.5, 17.2, 1.5);
+      ctx.quadraticCurveTo(10, 5.2, 0, 3.6);
+      ctx.quadraticCurveTo(-10, 5.2, -17.2, 1.5);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Golden ribbon band
-      ctx.fillStyle = '#ffd166';
-      roundRectPath(ctx, -9.2, -3.2, 18.4, 2.8, 1.4);
-      ctx.fill();
-
-      // Wide curved magic brim
-      ctx.fillStyle = '#4c2d9e';
-      ctx.strokeStyle = '#150d38';
-      ctx.lineWidth = 1.5;
+      // Tall bent pointed wizard cone with charming crooked tip
+      const wGrad = ctx.createLinearGradient(-10, -22, 10, 0);
+      wGrad.addColorStop(0, '#c084fc');
+      wGrad.addColorStop(0.45, '#7c3aed');
+      wGrad.addColorStop(1, '#3b1d7a');
+      ctx.fillStyle = wGrad;
       ctx.beginPath();
-      ctx.ellipse(0, 0.5, 14.5, 3.2, 0, 0, Math.PI * 2);
+      ctx.moveTo(-11.0, -0.5);
+      ctx.quadraticCurveTo(-8.5, -13, -1.5, -19.5);
+      ctx.quadraticCurveTo(4.5, -24.5, 11.2 + tipSway, -17.8);
+      ctx.quadraticCurveTo(5.8, -15.5, 5.5, -11.5);
+      ctx.quadraticCurveTo(9.2, -7.2, 11.0, -0.5);
+      ctx.quadraticCurveTo(0, 1.6, -11.0, -0.5);
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Golden front star badge
+      // Crimson-gold enchanted ribbon band + buckle
+      ctx.fillStyle = '#f59e0b';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-10.4, -1.2);
+      ctx.quadraticCurveTo(0, 0.8, 10.4, -1.2);
+      ctx.lineTo(9.8, -4.6);
+      ctx.quadraticCurveTo(0, -2.6, -9.8, -4.6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Golden square buckle in center
       ctx.fillStyle = '#fff5bd';
-      drawStar(ctx, 0, -7.5, 3.2, 1.3);
+      roundRectPath(ctx, -2.8, -4.4, 5.6, 4.4, 1.2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Twinkling golden moon & star embroidery on cone
+      ctx.fillStyle = '#ffe875';
+      drawStar(ctx, -2.5, -10.5, 3.0, 1.3);
+      ctx.beginPath();
+      ctx.arc(3.5, -13.5, 1.3, 0, Math.PI * 2);
       ctx.fill();
     } else if (id === 'crown') {
       ctx.translate(eyeOffsetX * 0.25, -r + 2);
@@ -1384,112 +1722,158 @@
       ctx.arc(0, -3.8, 2.2, 0, Math.PI * 2);
       ctx.fill();
     } else if (id === 'slimeCrown') {
-      // Wobbly bioluminescent emerald-lime goo crown (First Boss Slayer reward)
-      ctx.translate(eyeOffsetX * 0.25, -r + 2.2);
-      const wobble = Math.sin(time * 5.2) * 0.9;
-
-      const sGrad = ctx.createLinearGradient(-11, -14, 11, 1);
-      sGrad.addColorStop(0, '#c6ff8c');
-      sGrad.addColorStop(0.5, '#3ef28c');
-      sGrad.addColorStop(1, '#0d9458');
-      ctx.fillStyle = sGrad;
-      ctx.strokeStyle = '#1b1136';
-      ctx.lineWidth = 1.8;
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-      ctx.moveTo(-10.5, 0.5);
-      ctx.quadraticCurveTo(-12.5, -5.5, -11, -10.5 + wobble * 0.4);
-      ctx.quadraticCurveTo(-7.5, -4, -4.5, -5.5);
-      ctx.quadraticCurveTo(-2, -14 - wobble * 0.5, 0, -14.2 - wobble * 0.5);
-      ctx.quadraticCurveTo(2, -14 - wobble * 0.5, 4.5, -5.5);
-      ctx.quadraticCurveTo(7.5, -4, 11, -10.5 - wobble * 0.4);
-      ctx.quadraticCurveTo(12.5, -5.5, 10.5, 0.5);
-      ctx.quadraticCurveTo(5, 2.2, 0, 1.2);
-      ctx.quadraticCurveTo(-5, 2.4, -10.5, 0.5);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Glossy slime pearl droplet tips + golden core gem
-      ctx.fillStyle = '#e2ffbd';
-      ctx.beginPath();
-      ctx.arc(-9.2, -8.5 + wobble * 0.3, 1.5, 0, Math.PI * 2);
-      ctx.arc(0, -11.4 - wobble * 0.4, 1.7, 0, Math.PI * 2);
-      ctx.arc(9.2, -8.5 - wobble * 0.3, 1.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#ffe156';
-      ctx.strokeStyle = '#1b1136';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(0, -6.8);
-      ctx.lineTo(2.4, -3.6);
-      ctx.lineTo(0, -0.6);
-      ctx.lineTo(-2.4, -3.6);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-    } else if (id === 'pharaoh') {
-      // Sculpted Golden & Lapis Pharaoh Nemes Headdress (Desert 500m reward)
-      ctx.translate(eyeOffsetX * 0.22, -r + 3.5);
+      // Grand Royal Slime King Crown: taller majestic 5-peak goo crown, dripping tendrils & 3 royal jewels!
+      ctx.translate(eyeOffsetX * 0.22, -r + 3.8);
       const ink = '#1b1136';
+      const wobble = Math.sin(time * 5.0) * 1.0;
 
-      // Striped Nemes side lappets & royal crown dome
-      const pGrad = ctx.createLinearGradient(0, -13, 0, 6);
-      pGrad.addColorStop(0, '#ffe875');
-      pGrad.addColorStop(0.55, '#f5b027');
-      pGrad.addColorStop(1, '#c97610');
-      ctx.fillStyle = pGrad;
+      // Subtle glowing royal aura behind tall slime crown
+      ctx.fillStyle = 'rgba(106, 255, 201, 0.26)';
+      ctx.beginPath();
+      ctx.ellipse(0, -10, 17, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Back golden crown peaks peeking behind the goo for regal depth
+      ctx.fillStyle = '#ffd147';
       ctx.strokeStyle = ink;
       ctx.lineWidth = 1.8;
       ctx.lineJoin = 'round';
       ctx.beginPath();
-      ctx.moveTo(-14.5, 5.5);
-      ctx.quadraticCurveTo(-15.5, -5.5, -10.5, -10.5);
-      ctx.quadraticCurveTo(0, -14.5, 10.5, -10.5);
-      ctx.quadraticCurveTo(15.5, -5.5, 14.5, 5.5);
-      ctx.lineTo(10, 4.5);
-      ctx.quadraticCurveTo(10.5, -2.5, 8.2, -5.2);
-      ctx.quadraticCurveTo(0, -7.2, -8.2, -5.2);
-      ctx.quadraticCurveTo(-10.5, -2.5, -10, 4.5);
+      ctx.moveTo(-11, -3);
+      ctx.lineTo(-8.5, -14.5);
+      ctx.lineTo(-4, -7);
+      ctx.lineTo(0, -18.5);
+      ctx.lineTo(4, -7);
+      ctx.lineTo(8.5, -14.5);
+      ctx.lineTo(11, -3);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Royal Lapis-Blue horizontal Nemes stripes
-      ctx.strokeStyle = '#1f49a8';
-      ctx.lineWidth = 2.0;
-      for (const sy of [-8.8, -5.6]) {
+      // Lush tall bioluminescent emerald-lime royal slime crown body + dripping base
+      const sGrad = ctx.createLinearGradient(-14, -19, 14, 4);
+      sGrad.addColorStop(0, '#d9ff8f');
+      sGrad.addColorStop(0.45, '#3ef28c');
+      sGrad.addColorStop(1, '#059669');
+      ctx.fillStyle = sGrad;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.1;
+      ctx.beginPath();
+      ctx.moveTo(-13.8, 1.2);
+      ctx.quadraticCurveTo(-16.2, -6.5, -14.2, -13.5 + wobble * 0.45);
+      ctx.quadraticCurveTo(-9.5, -5.5, -6.2, -7.8);
+      ctx.quadraticCurveTo(-2.8, -19.2 - wobble * 0.55, 0, -19.8 - wobble * 0.55);
+      ctx.quadraticCurveTo(2.8, -19.2 - wobble * 0.55, 6.2, -7.8);
+      ctx.quadraticCurveTo(9.5, -5.5, 14.2, -13.5 - wobble * 0.45);
+      ctx.quadraticCurveTo(16.2, -6.5, 13.8, 1.2);
+      // Gooey dripping lower hem hugging Jelly's brow
+      ctx.quadraticCurveTo(10, 4.6, 7.5, 1.4);
+      ctx.quadraticCurveTo(3.5, 3.2, 0, 1.6);
+      ctx.quadraticCurveTo(-3.5, 4.8, -7.5, 1.4);
+      ctx.quadraticCurveTo(-11, 3.5, -13.8, 1.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Glossy slime pearl droplet tips on all 3 main spires
+      ctx.fillStyle = '#eaffc2';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.2;
+      for (const [px, py, pr] of [
+        [-13.4, -12.8 + wobble * 0.4, 2.0],
+        [0, -18.2 - wobble * 0.5, 2.4],
+        [13.4, -12.8 - wobble * 0.4, 2.0]
+      ]) {
         ctx.beginPath();
-        ctx.moveTo(-10.5, sy);
-        ctx.quadraticCurveTo(0, sy - 2.2, 10.5, sy);
+        ctx.arc(px, py, pr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // 3 Royal Jewels (Center Giant Gold-Ruby Diamond + Flanking Cyan Sapphires)
+      ctx.fillStyle = '#ff4757';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(0, -10.4);
+      ctx.lineTo(3.4, -5.8);
+      ctx.lineTo(0, -1.4);
+      ctx.lineTo(-3.4, -5.8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#38bdf8';
+      for (const jx of [-7.8, 7.8]) {
+        ctx.beginPath();
+        ctx.arc(jx, -3.6, 2.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+    } else if (id === 'pharaoh') {
+      // Properly fitted Golden & Lapis Pharaoh Nemes Headdress wrapping snugly around Jelly's dome!
+      ctx.translate(eyeOffsetX * 0.15, 0);
+      const ink = '#1b1136';
+
+      // Snug curved Nemes crown & symmetrical side lappets framing Jelly's cheeks
+      const pGrad = ctx.createLinearGradient(0, -r - 10, 0, r * 0.35);
+      pGrad.addColorStop(0, '#fff3a1');
+      pGrad.addColorStop(0.5, '#f5b027');
+      pGrad.addColorStop(1, '#b45309');
+      ctx.fillStyle = pGrad;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.0;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      // Left outer wing -> top arch -> right outer wing
+      ctx.moveTo(-r * 1.18, r * 0.34);
+      ctx.quadraticCurveTo(-r * 1.36, -r * 0.45, -r * 0.88, -r * 1.12);
+      ctx.quadraticCurveTo(0, -r * 1.48, r * 0.88, -r * 1.12);
+      ctx.quadraticCurveTo(r * 1.36, -r * 0.45, r * 1.18, r * 0.34);
+      // Right inner lappet edge -> snug forehead brow band -> left inner lappet edge
+      ctx.lineTo(r * 0.84, r * 0.24);
+      ctx.quadraticCurveTo(r * 0.94, -r * 0.36, r * 0.72, -r * 0.64);
+      ctx.quadraticCurveTo(0, -r * 0.82, -r * 0.72, -r * 0.64);
+      ctx.quadraticCurveTo(-r * 0.94, -r * 0.36, -r * 0.84, r * 0.24);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Royal Lapis-Blue Nemes stripes following the dome & lappets
+      ctx.strokeStyle = '#1d4ed8';
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      for (const frac of [-1.14, -0.92]) {
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.82, r * frac);
+        ctx.quadraticCurveTo(0, r * (frac - 0.16), r * 0.82, r * frac);
         ctx.stroke();
       }
       for (const side of [-1, 1]) {
-        for (const ly of [-1.8, 1.4]) {
+        for (const ly of [-0.52, -0.22, 0.08]) {
           ctx.beginPath();
-          ctx.moveTo(side * 10.4, ly);
-          ctx.lineTo(side * 14.2, ly + 0.8);
+          ctx.moveTo(side * r * 0.88, r * ly);
+          ctx.lineTo(side * r * 1.18, r * (ly + 0.08));
           ctx.stroke();
         }
       }
 
-      // Golden Uraeus (royal cobra crest) & ruby jewel on brow
-      ctx.fillStyle = '#fff2a6';
+      // Proud Golden Uraeus (Royal Cobra Crest) + Ruby Jewel centered on forehead band
+      ctx.fillStyle = '#ffe875';
       ctx.strokeStyle = ink;
-      ctx.lineWidth = 1.3;
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.moveTo(0, -13.5);
-      ctx.quadraticCurveTo(3.2, -10.5, 2.2, -6.5);
-      ctx.lineTo(-2.2, -6.5);
-      ctx.quadraticCurveTo(-3.2, -10.5, 0, -13.5);
+      ctx.moveTo(0, -r * 1.48);
+      ctx.quadraticCurveTo(4.0, -r * 1.18, 2.6, -r * 0.74);
+      ctx.lineTo(-2.6, -r * 0.74);
+      ctx.quadraticCurveTo(-4.0, -r * 1.18, 0, -r * 1.48);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = '#ff4757';
       ctx.beginPath();
-      ctx.arc(0, -8.8, 1.3, 0, Math.PI * 2);
+      ctx.arc(0, -r * 1.04, 1.7, 0, Math.PI * 2);
       ctx.fill();
     } else if (id === 'halo') {
       const bob = Math.sin(time * 3.8) * 1.6;
@@ -1651,12 +2035,12 @@
     // Head items calibrated for a 22px display medallion when passed base r=14.5
     leaf: { rScale: 1, scale: 1.24, ox: -1.4, oy: 19.0 },
     headband: { rScale: 0.78, scale: 0.92, ox: 6.2, oy: 5.0 },
-    cap: { rScale: 1, scale: 1.02, ox: -3.2, oy: 16.4 },
+    cap: { rScale: 0.9, scale: 0.92, ox: -2.0, oy: 13.5 },
     beanie: { rScale: 1, scale: 1.04, ox: 0, oy: 19.2 },
-    wizard: { rScale: 1, scale: 0.96, ox: 0, oy: 18.5 },
+    wizard: { rScale: 0.85, scale: 0.84, ox: 0, oy: 16.5 },
     crown: { rScale: 1, scale: 1.15, ox: 0, oy: 19.2 },
-    slimeCrown: { rScale: 1, scale: 1.12, ox: 0, oy: 19.0 },
-    pharaoh: { rScale: 1, scale: 0.96, ox: 0, oy: 15.8 },
+    slimeCrown: { rScale: 0.88, scale: 0.9, ox: 0, oy: 16.8 },
+    pharaoh: { rScale: 0.82, scale: 0.88, ox: 0, oy: 6.5 },
     halo: { rScale: 1, scale: 1.06, ox: 0, oy: 22.0 },
     horns: { rScale: 1, scale: 1.08, ox: 0, oy: 15.2 },
 
@@ -1674,16 +2058,17 @@
     aviator: { rScale: 1, scale: 1.08, ox: 0, oy: 0.6 },
     cyberGoggles: { rScale: 1, scale: 1.04, ox: 0, oy: 0.6 },
     fireShades: { rScale: 1, scale: 0.98, ox: 0, oy: 1.2 },
+    cyclopsEye: { rScale: 1, scale: 1.38, ox: 0, oy: 0.6 },
 
     // Back items
     cape: { rScale: 0.85, scale: 0.92, ox: 0, oy: -12.0 },
-    jetpack: { rScale: 0.46, scale: 1.14, ox: 0, oy: -4.2 },
+    jetpack: { rScale: 0.44, scale: 0.92, ox: 0, oy: -2.0 },
     wings: { rScale: 0.42, scale: 0.78, ox: 0, oy: 4.5 },
     seraphWings: { rScale: 0.42, scale: 0.72, ox: 0, oy: 4.5 },
     crystalWings: { rScale: 0.42, scale: 0.78, ox: 0, oy: 2.5 },
     shadowCape: { rScale: 0.85, scale: 0.86, ox: 0, oy: -12.0 },
     dragonWings: { rScale: 0.42, scale: 0.76, ox: 0, oy: 2.5 },
-    starBooster: { rScale: 0.52, scale: 1.04, ox: 0, oy: -3.0 },
+    starBooster: { rScale: 0.42, scale: 0.82, ox: 0, oy: -1.5 },
     katana: { rScale: 0.56, scale: 0.88, ox: 0, oy: 1.0 },
     butterflyWings: { rScale: 0.42, scale: 0.76, ox: 0, oy: 2.0 }
   });
@@ -1939,16 +2324,40 @@
         ctx.fill();
       }
     } else if (skinId === 'goldIngot') {
-      // Gleaming 24k metallic gold diagonal sheen + sparkle star
-      const sweep = ((Date.now() * 0.0012) % 2.4) - 1.2;
-      ctx.fillStyle = 'rgba(255, 255, 235, 0.52)';
+      // Gleaming 24k Solid Gold with double animated metallic shimmer & twinkling star sparkles!
+      const t = Date.now() * 0.001;
+      const gGrad = ctx.createLinearGradient(-r, -r, r, r);
+      gGrad.addColorStop(0, '#fff9c4');
+      gGrad.addColorStop(0.35, '#ffd43b');
+      gGrad.addColorStop(0.7, '#f59e0b');
+      gGrad.addColorStop(1, '#b45309');
+      ctx.fillStyle = gGrad;
+      ctx.fillRect(-r * 1.3, -r * 1.3, r * 2.6, r * 2.6);
+
+      // Animated sweeping dual metallic mirror bands
+      const sweep = ((t * 1.45) % 2.6) - 1.3;
       ctx.save();
-      ctx.rotate(-0.55);
-      ctx.fillRect(sweep * r * 1.4 - r * 0.18, -r * 1.3, r * 0.34, r * 2.6);
+      ctx.rotate(-0.58);
+      ctx.fillStyle = 'rgba(255, 255, 245, 0.72)';
+      ctx.fillRect(sweep * r * 1.5 - r * 0.2, -r * 1.4, r * 0.32, r * 2.8);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.fillRect(sweep * r * 1.5 + r * 0.24, -r * 1.4, r * 0.12, r * 2.8);
       ctx.restore();
 
-      ctx.fillStyle = '#ffffff';
-      drawStar(ctx, -r * 0.42, -r * 0.42, r * 0.2, r * 0.07);
+      // 3 pulsing animated 4-point diamond sparkles across the gold body
+      const sparkles = [
+        [-0.44, -0.44, 0.26, 0],
+        [0.46, -0.32, 0.19, 2.1],
+        [-0.28, 0.48, 0.18, 4.2]
+      ];
+      for (const [sx, sy, sr, ph] of sparkles) {
+        const pulse = 0.45 + 0.55 * Math.abs(Math.sin(t * 4.2 + ph));
+        ctx.save();
+        ctx.globalAlpha = pulse;
+        ctx.fillStyle = '#ffffff';
+        drawStar(ctx, sx * r, sy * r, sr * r * (0.75 + pulse * 0.35), sr * r * 0.25);
+        ctx.restore();
+      }
     } else if (skinId === 'magmaCore') {
       // Glowing molten lava cracks on dark obsidian body
       const pulse = 0.72 + 0.28 * Math.sin(Date.now() * 0.006);
@@ -2065,6 +2474,7 @@
     normalizeSlots,
     serializeSlots,
     getActiveSkin,
+    hidesEyes,
     getSkinPalette,
     drawBodySkin,
     drawAccessory,

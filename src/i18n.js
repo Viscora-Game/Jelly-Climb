@@ -71,6 +71,16 @@
       powerTriggerChrono: 'TIME REWIND!',
       powerTriggerAngel: 'GUARDIAN ANGEL!',
       powerTriggerAngelShield: 'SHIELDED REVIVE!',
+      powerTriggerFlameRage: 'INFERNO RAGE!',
+      dualCoreActive: 'ACTIVE',
+      dualCoreUnlockedStat: '2× Lv.10 Slots • ⇄ Swap',
+      dualCoreReqStat: 'Need 2× Lv.10 ({n}/2)',
+      rarityLabels: {
+        common: 'COMMON',
+        rare: 'RARE',
+        epic: 'EPIC',
+        legendary: 'LEGEND'
+      },
       angelNextPerks: {
         2: 'Lv.2 → +Shield!',
         3: 'Lv.3 → +Higher Lift',
@@ -107,13 +117,17 @@
         shield: 'Crystal Shell',
         airDash: 'Hydro Dash',
         chrono: 'Chrono Jelly',
-        angel: 'Guardian Angel'
+        angel: 'Guardian Angel',
+        flameRage: 'Inferno Rage',
+        dualCore: 'Dual Relic'
       },
       abilityDescs: {
         shield: 'Instant Bubble Shield',
         airDash: 'Mid-air directional boost',
         chrono: 'Rewind ~4.5s to safety',
-        angel: 'Revive on a safe wall'
+        angel: 'Revive on a safe wall',
+        flameRage: 'Fiery full invulnerability',
+        dualCore: 'Equip 2 Lv.10 powers & swap'
       },
       rewardUnlockedToast: 'UNLOCKED',
       rewardEarnedBadge: 'EARNED',
@@ -273,6 +287,7 @@
         aviator: 'Aviator',
         cyberGoggles: 'Neon Cyber',
         fireShades: 'Flame Shades',
+        cyclopsEye: 'Cyclops Eye',
         starShades: 'Star Shades',
         butterflyWings: 'Butterfly Wings',
         starBooster: 'Star Booster',
@@ -375,6 +390,16 @@
       powerTriggerChrono: 'ZAMAN GERİ SARILDI!',
       powerTriggerAngel: 'KORUYUCU MELEK!',
       powerTriggerAngelShield: 'KALKANLI DİRİLİŞ!',
+      powerTriggerFlameRage: 'ALEV ÖFKESİ!',
+      dualCoreActive: 'AKTİF',
+      dualCoreUnlockedStat: '2× Lv.10 Slot • ⇄ Değiş',
+      dualCoreReqStat: '2× Lv.10 Gerekli ({n}/2)',
+      rarityLabels: {
+        common: 'SIRADAN',
+        rare: 'NADİR',
+        epic: 'EPİK',
+        legendary: 'EFSANE'
+      },
       angelNextPerks: {
         2: 'Svy.2 → +Kalkan!',
         3: 'Svy.3 → +Yüksek Çıkış',
@@ -411,13 +436,17 @@
         shield: 'Kristal Kalkan',
         airDash: 'Hava Atılımı',
         chrono: 'Zaman Jeli',
-        angel: 'Koruyucu Melek'
+        angel: 'Koruyucu Melek',
+        flameRage: 'Alev Öfkesi',
+        dualCore: 'İkili Mühür'
       },
       abilityDescs: {
         shield: 'Tek dokunuşta kalkan açar',
         airDash: 'Havada yönlü ikinci zıplayış',
         chrono: '4.5 sn öncesine geri sarar',
-        angel: 'Düşünce duvardan diriltir'
+        angel: 'Düşünce duvardan diriltir',
+        flameRage: 'Alevlen, hiçbir şeyden hasar yeme',
+        dualCore: '2 adet Lv.10 güç tak ve değiş'
       },
       rewardUnlockedToast: 'AÇILDI',
       rewardEarnedBadge: 'KAZANILDI',
@@ -577,6 +606,7 @@
         aviator: 'Pilot Gözlüğü',
         cyberGoggles: 'Neon Siber',
         fireShades: 'Alev Gözlüğü',
+        cyclopsEye: 'Tek Göz',
         starShades: 'Yıldız Gözlük',
         butterflyWings: 'Kelebek Kanatları',
         starBooster: 'Yıldız Roketi',

@@ -106,11 +106,11 @@
       {
         id: 'amber',
         cost: 80,
-        light: '#fff3b0',
-        primary: '#ffd32a',
-        secondary: '#f59e0b',
-        rim: '#9a5b04',
-        glow: 'rgba(255, 211, 42, 0.48)'
+        light: '#ffd099',
+        primary: '#ff7b1c',
+        secondary: '#d9480f',
+        rim: '#8a2500',
+        glow: 'rgba(255, 123, 28, 0.5)'
       },
       {
         id: 'violet',

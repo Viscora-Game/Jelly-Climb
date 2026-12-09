@@ -18,10 +18,20 @@
       this.equippedAccessory = 'none';
       this.equippedColor = 'mint';
       this.tempoTier = 1;
+      this.flameRageTimer = 0;
       this.reset();
     }
 
     getColorPalette() {
+      if (this.flameRageTimer > 0) {
+        return {
+          light: '#ff9f43',
+          primary: '#ff1e1e',
+          secondary: '#991b1b',
+          rim: '#ffe875',
+          glow: 'rgba(255, 59, 48, 0.8)'
+        };
+      }
       if (JellyGame.Accessories && JellyGame.Accessories.getActiveSkin && this.equippedAccessory) {
         const skinId = JellyGame.Accessories.getActiveSkin(this.equippedAccessory);
         const skinPal = skinId && JellyGame.Accessories.getSkinPalette(skinId);
@@ -894,8 +904,48 @@
         ? 0
         : clamp(Math.hypot(this.velocityX, this.velocityY) / 1200, 0, 1);
 
-      // Draw back-slot accessories with subtle secondary spring lag & tilt
-      if (JellyGame.Accessories && this.equippedAccessory && this.equippedAccessory !== 'none') {
+      const isFlameRage = this.flameRageTimer > 0;
+
+      // Blazing animated cartoon fire aura behind Jelly during Flame Rage!
+      if (isFlameRage) {
+        ctx.save();
+        ctx.rotate(-bodyRotation);
+        const t = this.idleTime * 16;
+        // Outer crimson-orange heat glow
+        const fGlow = ctx.createRadialGradient(0, -2, r * 0.4, 0, -4, r * 1.95);
+        fGlow.addColorStop(0, 'rgba(255, 232, 117, 0.72)');
+        fGlow.addColorStop(0.5, 'rgba(255, 59, 48, 0.55)');
+        fGlow.addColorStop(1, 'rgba(255, 30, 30, 0)');
+        ctx.fillStyle = fGlow;
+        ctx.beginPath();
+        ctx.arc(0, -4, r * 1.95, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Roaring rising cartoon flame tongues around body
+        const tongues = 7;
+        for (let i = 0; i < tongues; i++) {
+          const ang = -Math.PI + (i / (tongues - 1)) * Math.PI;
+          const flick = Math.sin(t + i * 1.7) * 4.5;
+          const baseX = Math.cos(ang) * (r * 0.88);
+          const baseY = Math.sin(ang) * (r * 0.72);
+          const tipX = baseX * 1.32 + Math.sin(t * 0.8 + i) * 3;
+          const tipY = baseY - (13 + (i % 2) * 5 + flick);
+          ctx.fillStyle = i % 2 === 0 ? '#ff3b30' : '#ff9f43';
+          ctx.strokeStyle = '#1b1136';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(baseX - 4.5, baseY + 3);
+          ctx.quadraticCurveTo(baseX - 2, tipY + 6, tipX, tipY);
+          ctx.quadraticCurveTo(baseX + 3, tipY + 6, baseX + 4.5, baseY + 3);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Draw back-slot accessories with subtle secondary spring lag & tilt (stripped off during Flame Rage!)
+      if (!isFlameRage && JellyGame.Accessories && this.equippedAccessory && this.equippedAccessory !== 'none') {
         ctx.save();
         ctx.rotate(-bodyRotation + this.accTilt * 0.8);
         ctx.translate(this.eyeLagX * 0.45, this.eyeLagY * 0.45);
@@ -932,7 +982,7 @@
       if (typeof ctx.clip === 'function') ctx.clip();
 
       const activeSkin =
-        JellyGame.Accessories && JellyGame.Accessories.getActiveSkin
+        !isFlameRage && JellyGame.Accessories && JellyGame.Accessories.getActiveSkin
           ? JellyGame.Accessories.getActiveSkin(this.equippedAccessory)
           : null;
 
@@ -1032,8 +1082,48 @@
       const determined = strain > 0.28 || speedRatio > 0.45 || this.tempoTier >= 3;
       const isDarkSkin = activeSkin === 'eightBall' || activeSkin === 'galaxy' || activeSkin === 'magmaCore';
       const faceInk = isDarkSkin ? '#fff8eb' : inkCol;
+      const eyesHiddenByShades = Boolean(
+        !isFlameRage &&
+        JellyGame.Accessories &&
+        JellyGame.Accessories.hidesEyes &&
+        this.equippedAccessory &&
+        JellyGame.Accessories.hidesEyes(this.equippedAccessory)
+      );
 
-      if (this.isBlinking) {
+      if (isFlameRage) {
+        // FIERCE FURIOUS INFERNO FACE: glowing yellow-white angry eyes + heavy V-brows!
+        for (const side of [-1, 1]) {
+          const ex = eyeOffsetX + side * eyeSpread;
+          const ey = eyeOffsetY - 0.5;
+          ctx.fillStyle = '#fff9c4';
+          ctx.strokeStyle = inkCol;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(ex - side * 4.2, ey - 2.6);
+          ctx.lineTo(ex + side * 3.6, ey + 0.6);
+          ctx.quadraticCurveTo(ex + side * 0.5, ey + 3.6, ex - side * 3.6, ey + 1.8);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Sharp fiery pupil dot
+          ctx.fillStyle = '#b91c1c';
+          ctx.beginPath();
+          ctx.arc(ex + lookX * 0.6, ey + 0.6, 1.35, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Heavy furious angled eyebrows
+          ctx.strokeStyle = inkCol;
+          ctx.lineWidth = 2.8;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(ex - side * 4.6, ey - 4.4);
+          ctx.lineTo(ex + side * 2.8, ey - 1.4);
+          ctx.stroke();
+        }
+      } else if (eyesHiddenByShades) {
+        // Opaque sunglasses/visors cover the eyes cleanly so they never poke out
+      } else if (this.isBlinking) {
         ctx.strokeStyle = faceInk;
         ctx.lineWidth = 2.3;
         ctx.lineCap = 'round';
@@ -1109,11 +1199,32 @@
       ctx.ellipse(eyeOffsetX + 8.4, eyeOffsetY + 3.2, 2.3, 1.3, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Expressive mouth (joyful open cartoon grin when flying fast, focused 'o' on full charge, cute smile idle)
+      // Expressive mouth (gritted furious teeth in Flame Rage, joyful grin flying fast, focused 'o', cute smile idle)
       ctx.strokeStyle = faceInk;
       ctx.lineWidth = 1.9;
       ctx.lineCap = 'round';
-      if (strain > 0.55) {
+      if (isFlameRage) {
+        // Gritted furious comic teeth!
+        ctx.fillStyle = '#fffdf7';
+        ctx.strokeStyle = inkCol;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(eyeOffsetX - 5.2, eyeOffsetY + 3.6);
+        ctx.quadraticCurveTo(eyeOffsetX, eyeOffsetY + 2.4, eyeOffsetX + 5.2, eyeOffsetY + 3.6);
+        ctx.lineTo(eyeOffsetX + 4.4, eyeOffsetY + 7.2);
+        ctx.quadraticCurveTo(eyeOffsetX, eyeOffsetY + 8.0, eyeOffsetX - 4.4, eyeOffsetY + 7.2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Tooth grid lines
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(eyeOffsetX - 1.7, eyeOffsetY + 3.2);
+        ctx.lineTo(eyeOffsetX - 1.5, eyeOffsetY + 7.4);
+        ctx.moveTo(eyeOffsetX + 1.7, eyeOffsetY + 3.2);
+        ctx.lineTo(eyeOffsetX + 1.5, eyeOffsetY + 7.4);
+        ctx.stroke();
+      } else if (strain > 0.55) {
         ctx.fillStyle = '#d6336c';
         ctx.beginPath();
         ctx.arc(eyeOffsetX, eyeOffsetY + 5.1, 1.9, 0, Math.PI * 2);
@@ -1132,11 +1243,11 @@
         ctx.stroke();
       }
 
-      // Render equipped front accessories with subtle momentum tilt & spring follow
-      if (JellyGame.Accessories && this.equippedAccessory && this.equippedAccessory !== 'none') {
+      // Render equipped front accessories with subtle momentum tilt & exact eye follow (stripped off during Flame Rage!)
+      if (!isFlameRage && JellyGame.Accessories && this.equippedAccessory && this.equippedAccessory !== 'none') {
         ctx.save();
         ctx.rotate(this.accTilt * 0.65);
-        ctx.translate(this.eyeLagX * 0.28, this.eyeLagY * 0.28);
+        ctx.translate(this.eyeLagX * 0.55, this.eyeLagY * 0.55);
         JellyGame.Accessories.drawAccessory(
           ctx,
           this.equippedAccessory,

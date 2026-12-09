@@ -25,7 +25,8 @@
     REWARDS_CLAIMED: 'jelly_climb_rewards_claimed',
     BOSSES_DEFEATED: 'jelly_climb_bosses_defeated',
     ABILITY_LEVELS: 'jelly_climb_ability_levels',
-    EQUIPPED_ABILITY: 'jelly_climb_equipped_ability'
+    EQUIPPED_ABILITY: 'jelly_climb_equipped_ability',
+    EQUIPPED_ABILITY_2: 'jelly_climb_equipped_ability_2'
   });
 
   function clamp(val, min, max) {
@@ -181,17 +182,25 @@
       this.bossWarnedIndex = -1;
       this.bossWarningTimer = 0;
 
-      // Jelly Powers / Relics progression (Shield, Air Dash, Chrono Rewind, Guardian Angel)
+      // Jelly Powers / Relics progression (Shield, Air Dash, Chrono Rewind, Guardian Angel, Flame Rage, Dual Core)
       this.abilityLevels = this._loadAbilityLevels();
-      this.equippedAbility = this._loadEquippedAbility();
+      this.savedAbility1 = this._loadEquippedAbility();
+      this.savedAbility2 = this._loadEquippedAbility2();
+      this.equippedAbility = this.savedAbility1;
+      this.secondaryAbility = this.savedAbility2;
       this.abilityCooldown = 0;
       this.abilityMaxCooldown = 0;
+      this.abilityCooldownMap = Object.create(null);
+      this.swapCooldown = 0;
       this.angelCharges = 0;
       this.angelMaxCharges = 0;
       this.chronoBuffer = [];
       this.chronoSampleTimer = 0;
       this.chronoRewindAnim = null;
       this.angelReviveAnim = null;
+      this.flameRageTimer = 0;
+      this.flameRageDuration = 0;
+      this.flameRageClothes = [];
       this.shockwaveRings = [];
       this.lastTapInfo = { time: 0, x: 0, y: 0 };
       this._syncRunAbilityState();
@@ -290,6 +299,7 @@
         wardrobeTabRewardsBtn: null,
         wardrobeWell: null,
         abilityOrbBtn: null,
+        abilitySwapBtn: null,
         shopCards: [],
         powerCards: [],
         missionClaimBtns: [],
@@ -333,6 +343,24 @@
       this._setupResize();
       this._setupInput();
       this._setupNicknameDomOverlay();
+      // Localhost-only ?test=1 sandbox helper (never active on production domains)
+      try {
+        const loc = global.location;
+        if (
+          loc &&
+          (loc.hostname === '127.0.0.1' || loc.hostname === 'localhost') &&
+          new URLSearchParams(loc.search).get('test') === '1'
+        ) {
+          this.tutorialDone = true;
+          this._saveBool(STORAGE_KEYS.TUTORIAL_DONE, true);
+          this.gems = Math.max(this.gems, 50000);
+          this._saveInt(STORAGE_KEYS.GEMS, this.gems);
+          for (const id of ['starShades', 'crystalWings', 'magmaCore', 'shadowCape', 'prismatic', 'jetpack', 'starBooster', 'fireShades']) {
+            this.unlockedAccessories.add(id);
+          }
+          this._saveUnlocked();
+        }
+      } catch (_) {}
       this._syncMilestoneUnlocks({ silent: true });
       if (this.progression) {
         this.progression._onSyncCallback = (pState) => {
@@ -527,14 +555,15 @@
     }
 
     _loadAbilityLevels() {
-      const defaults = { shield: 0, airDash: 0, chrono: 0, angel: 0 };
+      const defaults = { shield: 0, airDash: 0, chrono: 0, angel: 0, flameRage: 0, dualCore: 0 };
       try {
         const raw = global.localStorage.getItem(STORAGE_KEYS.ABILITY_LEVELS);
         const parsed = raw ? JSON.parse(raw) : null;
         if (parsed && typeof parsed === 'object') {
           for (const key of Object.keys(defaults)) {
             const val = Math.floor(Number(parsed[key]) || 0);
-            defaults[key] = val < 0 ? 0 : val > 10 ? 10 : val;
+            const maxL = key === 'dualCore' ? 1 : 10;
+            defaults[key] = val < 0 ? 0 : val > maxL ? maxL : val;
           }
         }
       } catch (_) {}
@@ -550,7 +579,26 @@
     _loadEquippedAbility() {
       try {
         const id = global.localStorage.getItem(STORAGE_KEYS.EQUIPPED_ABILITY);
-        if (id && id !== 'none' && this.abilityLevels && this.abilityLevels[id] >= 1) {
+        if (id && id !== 'none' && id !== 'dualCore' && this.abilityLevels && this.abilityLevels[id] >= 1) {
+          return id;
+        }
+      } catch (_) {}
+      return 'none';
+    }
+
+    _loadEquippedAbility2() {
+      try {
+        const id = global.localStorage.getItem(STORAGE_KEYS.EQUIPPED_ABILITY_2);
+        if (
+          id &&
+          id !== 'none' &&
+          id !== 'dualCore' &&
+          id !== this.savedAbility1 &&
+          this.abilityLevels &&
+          this.abilityLevels.dualCore >= 1 &&
+          this.abilityLevels[id] >= 10 &&
+          this.abilityLevels[this.savedAbility1] >= 10
+        ) {
           return id;
         }
       } catch (_) {}
@@ -558,9 +606,29 @@
     }
 
     _saveEquippedAbility(id) {
+      this.savedAbility1 = id || 'none';
       try {
-        global.localStorage.setItem(STORAGE_KEYS.EQUIPPED_ABILITY, id || 'none');
+        global.localStorage.setItem(STORAGE_KEYS.EQUIPPED_ABILITY, this.savedAbility1);
       } catch (_) {}
+    }
+
+    _saveEquippedAbility2(id) {
+      this.savedAbility2 = id || 'none';
+      try {
+        global.localStorage.setItem(STORAGE_KEYS.EQUIPPED_ABILITY_2, this.savedAbility2);
+      } catch (_) {}
+    }
+
+    _getMaxedPowerCount() {
+      let count = 0;
+      for (const k of ['shield', 'airDash', 'chrono', 'angel', 'flameRage']) {
+        if (this.getAbilityLevel(k) >= 10) count += 1;
+      }
+      return count;
+    }
+
+    _hasDualCore() {
+      return this.getAbilityLevel('dualCore') >= 1 && this._getMaxedPowerCount() >= 2;
     }
 
     getAbilityLevel(id) {
@@ -569,15 +637,31 @@
 
     _syncRunAbilityState() {
       const Ab = JellyGame.Abilities;
+      this.equippedAbility = this.savedAbility1 || 'none';
+      this.secondaryAbility =
+        this._hasDualCore() &&
+        this.savedAbility2 &&
+        this.savedAbility2 !== 'none' &&
+        this.savedAbility2 !== this.equippedAbility &&
+        this.getAbilityLevel(this.equippedAbility) >= 10 &&
+        this.getAbilityLevel(this.savedAbility2) >= 10
+          ? this.savedAbility2
+          : 'none';
       this.abilityCooldown = 0;
       this.abilityMaxCooldown = 0;
+      this.abilityCooldownMap = Object.create(null);
+      this.swapCooldown = 0;
       this.chronoBuffer = [];
       this.chronoSampleTimer = 0;
       this.chronoRewindAnim = null;
       this.angelReviveAnim = null;
+      this.flameRageTimer = 0;
+      this.flameRageDuration = 0;
+      this.flameRageClothes = [];
+      if (this.player) this.player.flameRageTimer = 0;
       this.shockwaveRings = [];
 
-      if (Ab && this.equippedAbility === 'angel') {
+      if (Ab && (this.equippedAbility === 'angel' || this.secondaryAbility === 'angel')) {
         const lvl = this.getAbilityLevel('angel');
         this.angelMaxCharges = Ab.getCharges('angel', lvl);
         this.angelCharges = this.angelMaxCharges;
@@ -585,6 +669,40 @@
         this.angelMaxCharges = 0;
         this.angelCharges = 0;
       }
+    }
+
+    _swapEquippedAbility(auto = false) {
+      if (!this.secondaryAbility || this.secondaryAbility === 'none') return false;
+      if (!auto && this.swapCooldown > 0) return false;
+      if (this.flameRageTimer > 0 || this.chronoRewindAnim || this.angelReviveAnim) return false;
+
+      const prev = this.equippedAbility;
+      const next = this.secondaryAbility;
+      if (prev && prev !== 'none') {
+        this.abilityCooldownMap[prev] = {
+          cd: this.abilityCooldown,
+          maxCd: this.abilityMaxCooldown
+        };
+      }
+      this.equippedAbility = next;
+      this.secondaryAbility = prev;
+      const restored = this.abilityCooldownMap[next] || { cd: 0, maxCd: 0 };
+      this.abilityCooldown = restored.cd || 0;
+      this.abilityMaxCooldown = restored.maxCd || 0;
+      this.swapCooldown = auto ? 0.3 : 0.85;
+
+      const tr = this.t();
+      const nextName = (tr.abilityNames && tr.abilityNames[next]) || next;
+      this.audio.playUiTap();
+      this._spawnShockwaveRing(this.player.positionX, this.player.positionY, 54, '#c084fc', 2.4);
+      this.particles.spawnFloatingLabel(
+        this.player.positionX,
+        this.player.positionY - 26,
+        `⇄ ${nextName}`,
+        '#e9d5ff',
+        13
+      );
+      return true;
     }
 
     resetAllUserData() {
@@ -603,6 +721,7 @@
         global.localStorage.removeItem(STORAGE_KEYS.BOSSES_DEFEATED);
         global.localStorage.removeItem(STORAGE_KEYS.ABILITY_LEVELS);
         global.localStorage.removeItem(STORAGE_KEYS.EQUIPPED_ABILITY);
+        global.localStorage.removeItem(STORAGE_KEYS.EQUIPPED_ABILITY_2);
         global.localStorage.removeItem(STORAGE_KEYS.TUTORIAL_DONE);
         global.localStorage.removeItem(STORAGE_KEYS.GAME_MODE);
       } catch (_) {}
@@ -626,8 +745,11 @@
       this.equippedAccessory = 'none';
       this.unlockedColors = new Set(['mint']);
       this.equippedColor = 'mint';
-      this.abilityLevels = { shield: 0, airDash: 0, chrono: 0, angel: 0 };
+      this.abilityLevels = { shield: 0, airDash: 0, chrono: 0, angel: 0, flameRage: 0, dualCore: 0 };
+      this.savedAbility1 = 'none';
+      this.savedAbility2 = 'none';
       this.equippedAbility = 'none';
+      this.secondaryAbility = 'none';
       this._syncRunAbilityState();
       this.claimedRewards = new Set();
       this.unseenRewards = new Set();
@@ -1226,6 +1348,17 @@
           return;
         }
 
+        // Bottom-right Dual-Power Swap Orb quick tap
+        if (
+          this.state === 'playing' &&
+          this.secondaryAbility &&
+          this.secondaryAbility !== 'none' &&
+          pointInRect(pt.x, pt.y, this.uiRects.abilitySwapBtn)
+        ) {
+          this._swapEquippedAbility(false);
+          return;
+        }
+
         // Bottom-right Ability Orb quick tap (never interferes with slingshot aim)
         if (
           this.state === 'playing' &&
@@ -1237,7 +1370,20 @@
           return;
         }
 
-        // Quick airborne double-tap triggers active ability cleanly (left/right side steers Air Dash)
+        // Mid-air single tap with Air Dash equipped instantly redirects Jelly left/right!
+        if (
+          this.state === 'playing' &&
+          !this.player.isAttached() &&
+          this.equippedAbility === 'airDash' &&
+          this.abilityCooldown <= 0 &&
+          this.getAbilityLevel('airDash') >= 1
+        ) {
+          if (this._tryActivateAbility(pt.x, pt.y, false)) {
+            return;
+          }
+        }
+
+        // Quick airborne double-tap triggers other active abilities (Shield / Chrono)
         const nowSec =
           (global.performance && typeof global.performance.now === 'function'
             ? global.performance.now()
@@ -2197,15 +2343,17 @@
           const lvl = this.getAbilityLevel(ab.id);
           const nextCost = Ab ? Ab.getNextUpgradeCost(ab.id, lvl) : null;
 
-          // Tapped bottom Upgrade / Unlock button (or locked card body) -> buy or level up!
-          if ((lvl === 0 || pointInRect(px, py, pCard.upgradeRect)) && nextCost !== null) {
-            if (this.gems >= nextCost) {
+          // Meta-relic: Dual Core (5555 drops + requires 2 powers at Lv.10!)
+          if (ab.id === 'dualCore') {
+            if (lvl >= 1) {
+              this.audio.playCollect(false);
+              return;
+            }
+            if (this._getMaxedPowerCount() >= 2 && nextCost !== null && this.gems >= nextCost) {
               this.gems -= nextCost;
               this._saveInt(STORAGE_KEYS.GEMS, this.gems);
-              this.abilityLevels[ab.id] = lvl + 1;
+              this.abilityLevels.dualCore = 1;
               this._saveAbilityLevels();
-              this.equippedAbility = ab.id;
-              this._saveEquippedAbility(ab.id);
               this._syncRunAbilityState();
               this.wardrobePreviewBounce = 1;
               if (this.audio.playRelicUpgrade) this.audio.playRelicUpgrade();
@@ -2216,10 +2364,48 @@
             return;
           }
 
-          // Tapped upper card area of an unlocked Power -> toggle Equip / Unequip
+          // Tapped bottom Upgrade / Unlock button (or locked card body) -> buy or level up!
+          if ((lvl === 0 || pointInRect(px, py, pCard.upgradeRect)) && nextCost !== null) {
+            if (this.gems >= nextCost) {
+              this.gems -= nextCost;
+              this._saveInt(STORAGE_KEYS.GEMS, this.gems);
+              this.abilityLevels[ab.id] = lvl + 1;
+              this._saveAbilityLevels();
+              if (this.savedAbility1 === 'none') {
+                this._saveEquippedAbility(ab.id);
+              }
+              this._syncRunAbilityState();
+              this.wardrobePreviewBounce = 1;
+              if (this.audio.playRelicUpgrade) this.audio.playRelicUpgrade();
+              else this.audio.playUnlock();
+            } else {
+              this.audio.playStick(300);
+            }
+            return;
+          }
+
+          // Tapped upper card area of an unlocked Power -> toggle Equip (supports Dual Lv.10 Slots!)
           if (lvl >= 1) {
-            this.equippedAbility = this.equippedAbility === ab.id ? 'none' : ab.id;
-            this._saveEquippedAbility(this.equippedAbility);
+            if (this.savedAbility1 === ab.id) {
+              if (this.savedAbility2 && this.savedAbility2 !== 'none') {
+                this._saveEquippedAbility(this.savedAbility2);
+                this._saveEquippedAbility2('none');
+              } else {
+                this._saveEquippedAbility('none');
+              }
+            } else if (this.savedAbility2 === ab.id) {
+              this._saveEquippedAbility2('none');
+            } else if (
+              this._hasDualCore() &&
+              lvl >= 10 &&
+              this.savedAbility1 !== 'none' &&
+              this.getAbilityLevel(this.savedAbility1) >= 10
+            ) {
+              this._saveEquippedAbility2(ab.id);
+            } else {
+              this._saveEquippedAbility(ab.id);
+              this._saveEquippedAbility2('none');
+            }
             this._syncRunAbilityState();
             this.wardrobePreviewBounce = 1;
             this.audio.playCollect(false);
@@ -2512,6 +2698,51 @@
       if (this.abilityCooldown > 0 && this.hasLaunchedOnce) {
         this.abilityCooldown = Math.max(0, this.abilityCooldown - simDt);
       }
+      if (this.swapCooldown > 0) {
+        this.swapCooldown = Math.max(0, this.swapCooldown - simDt);
+      }
+      // Also tick standby secondary power cooldown in background!
+      if (this.secondaryAbility && this.secondaryAbility !== 'none' && this.hasLaunchedOnce) {
+        const entry = this.abilityCooldownMap[this.secondaryAbility];
+        if (entry && entry.cd > 0) {
+          entry.cd = Math.max(0, entry.cd - simDt);
+        }
+      }
+      if (this.flameRageTimer > 0) {
+        this.flameRageTimer = Math.max(0, this.flameRageTimer - simDt);
+        this.player.flameRageTimer = this.flameRageTimer;
+        if (Math.random() < simDt * 24) {
+          this.particles.spawnSparkBurst(
+            this.player.positionX + (Math.random() - 0.5) * 20,
+            this.player.positionY + (Math.random() - 0.5) * 16,
+            0,
+            Math.random() < 0.5 ? '#ff3b30' : '#ffe875',
+            1
+          );
+        }
+        if (this.flameRageTimer === 0) {
+          // Cooldown ONLY begins after the Flame Rage effect finishes!
+          const Ab = JellyGame.Abilities;
+          const cd = Ab ? Ab.getCooldown('flameRage', this.getAbilityLevel('flameRage')) : 90;
+          this.abilityCooldown = cd;
+          this.abilityMaxCooldown = cd;
+          this._spawnShockwaveRing(this.player.positionX, this.player.positionY, 64, '#ffe875', 2.8);
+          this.particles.spawnSparkBurst(this.player.positionX, this.player.positionY, 0, '#ff9f43', 10);
+        }
+      } else {
+        this.player.flameRageTimer = 0;
+      }
+      if (this.flameRageClothes && this.flameRageClothes.length > 0) {
+        for (let i = this.flameRageClothes.length - 1; i >= 0; i--) {
+          const fc = this.flameRageClothes[i];
+          fc.vy += 680 * simDt;
+          fc.x += fc.vx * simDt;
+          fc.y += fc.vy * simDt;
+          fc.rot += fc.vrot * simDt;
+          fc.life -= simDt;
+          if (fc.life <= 0) this.flameRageClothes.splice(i, 1);
+        }
+      }
       if (this.magnetTimer > 0) {
         this.magnetTimer = Math.max(0, this.magnetTimer - simDt);
       }
@@ -2753,7 +2984,14 @@
 
       // Check if Rising Magma caught the player
       if (this.player.positionY + C.HITBOX.PLAYER_HURT_RADIUS >= this.risingFloorY) {
-        if (this._tryConsumeShield(true)) {
+        if (this.flameRageTimer > 0) {
+          // Immune to lava during Flame Rage: blast magma back & bounce upward!
+          this.risingFloorY += 130;
+          this.player.wallAttached = 0;
+          this.player.floorAttached = false;
+          this.player.velocityY = -780;
+          this.particles.spawnSparkBurst(this.player.positionX, this.player.positionY, 0, '#ffe875', 14);
+        } else if (this._tryConsumeShield(true)) {
           this.risingFloorY += 95;
         } else if (!this._consumeHeartOrSurvive(true) && !this._tryFatalRescue(true)) {
           this.audio.playLavaSizzle();
@@ -2928,26 +3166,30 @@
         let dirX;
         if (!fromOrb && typeof tapX === 'number') {
           dirX = tapX < C.WIDTH * 0.5 ? -1 : 1;
+        } else if (Math.abs(p.velocityX) > 25) {
+          // Tapping the orb mid-flight reverses direction away from the wall you're heading toward!
+          dirX = p.velocityX > 0 ? -1 : 1;
         } else {
           dirX = p.positionX < C.WIDTH * 0.5 ? 1 : -1;
         }
 
-        p.velocityX = dirX * 530;
-        p.velocityY = -685;
-        p.stretchAmount = 0.44;
+        p.velocityX = dirX * 560;
+        p.velocityY = -720;
+        p.stretchAmount = 0.48;
         p.wobbleTime = 0;
-        p.wobbleAmp = 0.25;
+        p.wobbleAmp = 0.28;
         this.hasLaunchedOnce = true;
         this.tempoTimer = C.TEMPO.WINDOW_SEC;
-        this.shakeMag = Math.max(this.shakeMag, 3.8);
+        this.shakeMag = Math.max(this.shakeMag, 4.2);
 
         if (this.audio.playAirDash) this.audio.playAirDash();
-        else this.audio.playLaunch(0.8);
+        else this.audio.playLaunch(0.85);
 
-        this._spawnShockwaveRing(p.positionX, p.positionY, 78, '#48dbfb', 3.4);
-        this._spawnShockwaveRing(p.positionX - dirX * 14, p.positionY + 12, 58, '#ffeaa7', 2.4);
-        this._spawnShockwaveRing(p.positionX - dirX * 26, p.positionY + 22, 38, '#ffffff', 1.8);
-        this.particles.spawnSparkBurst(p.positionX, p.positionY, -dirX, '#48dbfb', 16);
+        this._spawnShockwaveRing(p.positionX, p.positionY, 84, '#22d3ee', 3.8);
+        this._spawnShockwaveRing(p.positionX - dirX * 14, p.positionY + 10, 62, '#ffe875', 2.6);
+        this._spawnShockwaveRing(p.positionX - dirX * 26, p.positionY + 20, 42, '#ffffff', 2.0);
+        this.particles.spawnSparkBurst(p.positionX, p.positionY, -dirX, '#38bdf8', 18);
+        this.particles.spawnSparkBurst(p.positionX, p.positionY, -dirX, '#ffe875', 10);
         this.particles.spawnFloatingLabel(
           p.positionX,
           p.positionY - 24,
@@ -2960,6 +3202,61 @@
 
       if (id === 'chrono') {
         return this._startChronoRewind();
+      }
+
+      if (id === 'flameRage') {
+        if (this.flameRageTimer > 0) return false;
+        const dur = Ab.getDuration ? Ab.getDuration('flameRage', lvl) : 3.0;
+        this.flameRageDuration = dur;
+        this.flameRageTimer = dur;
+        this.player.flameRageTimer = dur;
+        this.hasLaunchedOnce = true;
+        this.shakeMag = Math.max(this.shakeMag, 7.5);
+        this.hitStopTimer = 0.045;
+
+        // Pop equipped clothes (head, face, back) off so they visibly fly outward!
+        if (JellyGame.Accessories && this.equippedAccessory && this.equippedAccessory !== 'none') {
+          const slots = JellyGame.Accessories.normalizeSlots(this.equippedAccessory);
+          const launchAngles = { head: -Math.PI * 0.5, face: -Math.PI * 0.25, back: -Math.PI * 0.75 };
+          for (const slotName of ['head', 'face', 'back']) {
+            const itemId = slots[slotName];
+            if (itemId && itemId !== 'none') {
+              const accObj = JellyGame.Accessories.getById(itemId);
+              if (accObj && accObj.id !== 'none') {
+                const ang = launchAngles[slotName] + (Math.random() - 0.5) * 0.4;
+                const spd = 240 + Math.random() * 140;
+                this.flameRageClothes.push({
+                  acc: accObj,
+                  x: p.positionX,
+                  y: p.positionY,
+                  vx: Math.cos(ang) * spd,
+                  vy: Math.sin(ang) * spd - 90,
+                  rot: 0,
+                  vrot: (Math.random() < 0.5 ? -1 : 1) * (7 + Math.random() * 6),
+                  life: 1.05,
+                  maxLife: 1.05
+                });
+              }
+            }
+          }
+        }
+
+        if (this.audio.playBossWarning) this.audio.playBossWarning();
+        else this.audio.playUnlock();
+        if (JellyGame.Haptics) JellyGame.Haptics.revive();
+
+        this._spawnShockwaveRing(p.positionX, p.positionY, 128, '#ff3b30', 5.0);
+        this._spawnShockwaveRing(p.positionX, p.positionY, 84, '#ffe875', 3.4);
+        this.particles.spawnSparkBurst(p.positionX, p.positionY, 0, '#ff3b30', 22);
+        this.particles.spawnSparkBurst(p.positionX, p.positionY, 0, '#ffe875', 14);
+        this.particles.spawnFloatingLabel(
+          p.positionX,
+          p.positionY - 28,
+          tr.powerTriggerFlameRage || 'INFERNO RAGE!',
+          '#ff5e3a',
+          15.5
+        );
+        return true;
       }
 
       return false;
@@ -3240,6 +3537,10 @@
         this.angelReviveAnim = null;
         this._spawnShockwaveRing(anim.endX, anim.endY, anim.shockwave ? 116 : 84, anim.grantShield ? '#74f2ff' : '#ffd166', 3.6);
         this._spawnShockwaveRing(anim.endX, anim.endY, 56, '#fff5bd', 2.4);
+        // Auto-swap to secondary power when Guardian Angel runs out of charges!
+        if (this.angelCharges <= 0 && this.secondaryAbility && this.secondaryAbility !== 'none') {
+          this._swapEquippedAbility(true);
+        }
       }
     }
 
@@ -4112,6 +4413,11 @@
     }
 
     _checkHazards() {
+      if (this.flameRageTimer > 0) {
+        // Burn away any projectile touched during Flame Rage with zero damage!
+        this._checkProjectileHits();
+        return false;
+      }
       if (this.activeBoss && this.activeBoss.checkWallZapHazard(this.player)) {
         return true;
       }
@@ -4125,8 +4431,14 @@
     }
 
     _checkProjectileHits() {
-      for (let i = 0; i < this.projectiles.length; i++) {
+      for (let i = this.projectiles.length - 1; i >= 0; i--) {
         if (this.projectiles[i].checkPlayerCollision(this.player)) {
+          if (this.flameRageTimer > 0) {
+            const pr = this.projectiles[i];
+            this.particles.spawnSparkBurst(pr.x || this.player.positionX, pr.y || this.player.positionY, 0, '#ff9f43', 10);
+            this.projectiles.splice(i, 1);
+            continue;
+          }
           return true;
         }
       }
@@ -4381,6 +4693,18 @@
 
       if (this.state !== 'menu') {
         this.player.draw(ctx, this.cameraY, this._boundCheckLanding);
+      }
+      if (this.flameRageClothes && this.flameRageClothes.length > 0 && JellyGame.Accessories) {
+        for (let i = 0; i < this.flameRageClothes.length; i++) {
+          const fc = this.flameRageClothes[i];
+          const sy = fc.y - this.cameraY;
+          ctx.save();
+          ctx.globalAlpha = clamp(fc.life / fc.maxLife, 0, 1);
+          ctx.translate(fc.x, sy);
+          ctx.rotate(fc.rot);
+          JellyGame.Accessories.drawStandaloneCardIcon(ctx, fc.acc, 0, 0, 14, this.hintTime);
+          ctx.restore();
+        }
       }
       this._drawShockwaveRings(ctx);
       this.particles.draw(ctx, this.cameraY);
@@ -8536,7 +8860,30 @@
           ctx.fill();
         }
       } else {
-        if (cdLeft > 0) {
+        if (id === 'flameRage' && this.flameRageTimer > 0) {
+          const ratio = clamp(this.flameRageTimer / Math.max(0.1, this.flameRageDuration || 3), 0, 1);
+          ctx.strokeStyle = 'rgba(255, 232, 117, 0.25)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r - 2.6, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ff3b30';
+          ctx.lineWidth = 3.6;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r - 2.6, -Math.PI * 0.5, -Math.PI * 0.5 + ratio * Math.PI * 2);
+          ctx.stroke();
+
+          Ab.drawIcon(ctx, id, cx, cy - 2, 13, this.hintTime);
+          ctx.fillStyle = '#ffe875';
+          ctx.font = `700 10px ${C.FONTS.DISPLAY}`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = ink;
+          ctx.strokeText(`${this.flameRageTimer.toFixed(1)}s`, cx, cy + r + 8);
+          ctx.fillText(`${this.flameRageTimer.toFixed(1)}s`, cx, cy + r + 8);
+        } else if (cdLeft > 0) {
           const ratio = clamp(1 - cdLeft / cdMax, 0, 1);
           ctx.strokeStyle = 'rgba(255, 244, 214, 0.16)';
           ctx.lineWidth = 2.6;
@@ -8582,6 +8929,59 @@
             ctx.fillText(tr.powerReady || 'READY', cx, cy + r + 8);
           }
         }
+      }
+
+      // Secondary Power Swap Mini-Orb right beside the main Ability Orb (when Dual Core active!)
+      const secId = this.secondaryAbility;
+      if (secId && secId !== 'none') {
+        const sx = cx - 48;
+        const sy = cy + 4;
+        const sr = 17;
+        this.uiRects.abilitySwapBtn = { x: sx - sr - 7, y: sy - sr - 7, w: (sr + 7) * 2, h: (sr + 7) * 2 };
+
+        ctx.fillStyle = ink;
+        ctx.beginPath();
+        ctx.arc(sx, sy + 2.5, sr, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#2d1b5c';
+        ctx.strokeStyle = this.swapCooldown > 0 ? '#6b5e85' : '#c084fc';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        const secCdEntry = this.abilityCooldownMap[secId];
+        const secCd = secCdEntry ? secCdEntry.cd : 0;
+        ctx.save();
+        if (secCd > 0) ctx.globalAlpha = 0.35;
+        Ab.drawIcon(ctx, secId, sx, sy, 9.5, this.hintTime);
+        ctx.restore();
+
+        if (secCd > 0) {
+          ctx.fillStyle = '#fff8eb';
+          ctx.font = `700 9.5px ${C.FONTS.DISPLAY}`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`${Math.ceil(secCd)}`, sx, sy + 0.5);
+        }
+
+        // Tiny golden ⇄ swap badge on top-right of mini orb
+        ctx.fillStyle = '#ffd147';
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(sx + sr - 3, sy - sr + 4, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = ink;
+        ctx.font = `700 9px ${C.FONTS.DISPLAY}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('⇄', sx + sr - 3, sy - sr + 4.5);
+      } else {
+        this.uiRects.abilitySwapBtn = null;
       }
 
       ctx.restore();
@@ -9437,20 +9837,39 @@
         const pPadY = 11;
         const pCardW = (wellW - pPadX * 2 - pGapX) / pCols;
         const pCardH = 186;
-        this.wardrobeScrollY = 0;
+        const pRows = Math.ceil(abList.length / pCols);
+        const pTotalH = pRows * pCardH + Math.max(0, pRows - 1) * pGapY + pPadY * 2;
+        const pMaxScroll = Math.max(0, pTotalH - wellH);
+        if (this.wardrobeScrollY > pMaxScroll) this.wardrobeScrollY = pMaxScroll;
+        if (this.wardrobeScrollY < 0) this.wardrobeScrollY = 0;
+
+        ctx.save();
+        roundRectPath(ctx, wellX + 2, wellY + 2, wellW - 4, wellH - 4, 16);
+        if (typeof ctx.clip === 'function') ctx.clip();
 
         for (let i = 0; i < abList.length; i++) {
           const ab = abList[i];
           const col = i % pCols;
           const row = Math.floor(i / pCols);
           const cx = wellX + pPadX + col * (pCardW + pGapX);
-          const cy = wellY + pPadY + row * (pCardH + pGapY);
+          const cy = wellY + pPadY + row * (pCardH + pGapY) - this.wardrobeScrollY;
+          if (cy + pCardH < wellY || cy > wellY + wellH) continue;
           const upRect = this._drawPowerShowcaseCard(ctx, ab, cx, cy, pCardW, pCardH, tr);
           this.uiRects.powerCards.push({
             ability: ab,
             rect: { x: cx, y: cy, w: pCardW, h: pCardH },
             upgradeRect: upRect
           });
+        }
+        ctx.restore();
+
+        if (pMaxScroll > 0) {
+          const trackH = wellH - 24;
+          const thumbH = Math.max(32, (wellH / pTotalH) * trackH);
+          const thumbY = wellY + 12 + (this.wardrobeScrollY / pMaxScroll) * (trackH - thumbH);
+          ctx.fillStyle = 'rgba(255, 248, 235, 0.35)';
+          roundRectPath(ctx, wellX + wellW - 6, thumbY, 3, thumbH, 1.5);
+          ctx.fill();
         }
 
         ctx.fillStyle = '#ffe875';
@@ -9673,11 +10092,15 @@
       const Ab = JellyGame.Abilities;
       const Art = JellyGame.Art;
       const ink = (Art && Art.PALETTE.INK) || '#1b1136';
+      const isMeta = ab.id === 'dualCore';
       const lvl = this.getAbilityLevel(ab.id);
       const unlocked = lvl >= 1;
-      const equipped = this.equippedAbility === ab.id;
+      const slotNum = this.savedAbility1 === ab.id ? 1 : this.savedAbility2 === ab.id ? 2 : 0;
+      const equipped = isMeta ? unlocked : slotNum > 0;
+      const maxedCount = this._getMaxedPowerCount();
       const nextCost = Ab ? Ab.getNextUpgradeCost(ab.id, lvl) : null;
-      const canAfford = nextCost !== null && this.gems >= nextCost;
+      const meetsMetaReq = !isMeta || maxedCount >= 2;
+      const canAfford = nextCost !== null && meetsMetaReq && this.gems >= nextCost;
 
       if (Art) {
         Art.drawCartoonCard(ctx, cx, cy, cardW, cardH, equipped ? 'mint' : canAfford ? 'gold' : 'cream', 16);
@@ -9711,13 +10134,21 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = '#ffe875';
-        ctx.fillText(`LV.${lvl}/10`, cx + cardW - 35, cy + 19.5);
+        ctx.fillText(
+          isMeta
+            ? tr.dualCoreActive || 'ACTIVE'
+            : slotNum > 0 && this._hasDualCore()
+            ? `#${slotNum} • ${lvl}/10`
+            : `LV.${lvl}/10`,
+          cx + cardW - 35,
+          cy + 19.5
+        );
       } else {
         this._drawUiRow(
           ctx,
           [
             { icon: 'lock', r: 3.6, color: '#5a4a82', gap: 3 },
-            { text: '0/10', color: ink }
+            { text: isMeta ? `${maxedCount}/2` : '0/10', color: ink }
           ],
           cx + cardW - 35,
           cy + 19.5,
@@ -9751,6 +10182,18 @@
             ? tr.powerMaxed || 'MAX'
             : (tr.angelNextPerks && tr.angelNextPerks[Math.max(2, lvl + 1)]) || `Lv.${lvl + 1}`;
         statText = lvl >= 10 ? `${curSummary} • MAX` : `${curSummary} • ${nextPerk}`;
+      } else if (ab.id === 'flameRage') {
+        const curDur = Ab.getDuration ? Ab.getDuration('flameRage', Math.max(1, lvl)) : 3.0;
+        const curCd = Ab.getCooldown('flameRage', Math.max(1, lvl));
+        const nxtDur = lvl > 0 && lvl < 10 && Ab.getDuration ? Ab.getDuration('flameRage', lvl + 1) : null;
+        const unit = tr.powerCdSec || 's CD';
+        statText = nxtDur
+          ? `${curDur.toFixed(1)}s → ${nxtDur.toFixed(1)}s • ${curCd}${unit}`
+          : `${curDur.toFixed(1)}s • ${curCd}${unit}`;
+      } else if (isMeta) {
+        statText = unlocked
+          ? tr.dualCoreUnlockedStat || '2× Lv.10 Slots • ⇄ Swap'
+          : (tr.dualCoreReqStat || 'Need 2× Lv.10 ({n}/2)').replace('{n}', String(maxedCount));
       } else {
         const curCd = Ab.getCooldown(ab.id, Math.max(1, lvl));
         const nxtCd = lvl > 0 && lvl < 10 ? Ab.getCooldown(ab.id, lvl + 1) : null;
@@ -9761,16 +10204,30 @@
       ctx.font = `700 10.5px ${C.FONTS.DISPLAY}`;
       ctx.fillText(statText, cx + 10, cy + 98, cardW - 20);
 
-      // 10-pip mini level bar
-      const pipW = (cardW - 20 - 9 * 2.5) / 10;
-      const pipY = cy + 112;
-      for (let k = 0; k < 10; k++) {
-        ctx.fillStyle = k < lvl ? '#15c98a' : 'rgba(27, 17, 54, 0.14)';
-        ctx.strokeStyle = k < lvl ? ink : 'transparent';
-        ctx.lineWidth = 1;
-        roundRectPath(ctx, cx + 10 + k * (pipW + 2.5), pipY, pipW, 5.5, 2.5);
-        ctx.fill();
-        if (k < lvl) ctx.stroke();
+      // 10-pip mini level bar (or 2-pip mastery bar for Dual Core)
+      if (isMeta) {
+        const pW = (cardW - 24) * 0.5;
+        const pipY = cy + 112;
+        for (let k = 0; k < 2; k++) {
+          const filled = k < maxedCount;
+          ctx.fillStyle = filled ? '#c084fc' : 'rgba(27, 17, 54, 0.14)';
+          ctx.strokeStyle = filled ? ink : 'transparent';
+          ctx.lineWidth = 1.2;
+          roundRectPath(ctx, cx + 10 + k * (pW + 4), pipY, pW, 6.5, 3);
+          ctx.fill();
+          if (filled) ctx.stroke();
+        }
+      } else {
+        const pipW = (cardW - 20 - 9 * 2.5) / 10;
+        const pipY = cy + 112;
+        for (let k = 0; k < 10; k++) {
+          ctx.fillStyle = k < lvl ? '#15c98a' : 'rgba(27, 17, 54, 0.14)';
+          ctx.strokeStyle = k < lvl ? ink : 'transparent';
+          ctx.lineWidth = 1;
+          roundRectPath(ctx, cx + 10 + k * (pipW + 2.5), pipY, pipW, 5.5, 2.5);
+          ctx.fill();
+          if (k < lvl) ctx.stroke();
+        }
       }
 
       // Action buttons along bottom
@@ -9783,6 +10240,16 @@
           { text: `${tr.powerUnlock || 'UNLOCK'} •`, gap: 4 },
           { icon: 'gem', r: 4.0, gap: 2 },
           { text: `${nextCost}` }
+        ]);
+        return { x: bx, y: btnY, w: fullW, h: btnH };
+      }
+
+      if (isMeta) {
+        const fullW = cardW - 18;
+        const bx = cx + 9;
+        this._drawGearCardButton(ctx, bx, btnY, fullW, btnH, true, true, false, [
+          { icon: 'check', r: 4.0, color: ink, gap: 4 },
+          { text: tr.dualCoreActive || 'ACTIVE' }
         ]);
         return { x: bx, y: btnY, w: fullW, h: btnH };
       }
@@ -9838,41 +10305,51 @@
         Art.drawCartoonCard(ctx, cx, cy, cardW, cardH, variant, 16);
       }
 
-      // Top-left slot pill (when in GOALS tab) or milestone bonus badge (top-right)
-      if (showGoalTag) {
-        const sLabel = (tr.slotNames && tr.slotNames[acc.slot]) || acc.slot.toUpperCase();
-        ctx.fillStyle = '#221848';
-        ctx.strokeStyle = ink;
-        ctx.lineWidth = 1.4;
-        roundRectPath(ctx, cx + 8, cy + 7, 42, 16, 8);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#fff8eb';
-        ctx.font = `700 8.5px ${C.FONTS.DISPLAY}`;
-        ctx.textAlign = 'center';
-        ctx.fillText(sLabel, cx + 29, cy + 15.5);
-      }
+      // Top-left Rarity pill (Common / Rare / Epic / Legendary)
+      const rarityKey = acc.rarity || 'common';
+      const rarityColors = {
+        common: { bg: '#334155', txt: '#cbd5e1' },
+        rare: { bg: '#0f766e', txt: '#99f6e4' },
+        epic: { bg: '#6d28d9', txt: '#e9d5ff' },
+        legendary: { bg: '#b45309', txt: '#fef08a' }
+      };
+      const rc = rarityColors[rarityKey] || rarityColors.common;
+      const rLabel =
+        (tr.rarityLabels && tr.rarityLabels[rarityKey]) || rarityKey.toUpperCase();
+      const rW = rarityKey === 'legendary' ? 54 : 46;
+      ctx.fillStyle = rc.bg;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.4;
+      roundRectPath(ctx, cx + 8, cy + 7, rW, 16, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = rc.txt;
+      ctx.font = `700 8px ${C.FONTS.DISPLAY}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(rLabel, cx + 8 + rW * 0.5, cy + 15.5, rW - 6);
 
       if (isMilestone && bonusDrops > 0) {
+        const bW = unlocked ? 54 : 44;
+        const bX = cx + cardW - bW - 8;
         ctx.fillStyle = unlocked ? '#097550' : '#221848';
         ctx.strokeStyle = ink;
         ctx.lineWidth = 1.4;
-        roundRectPath(ctx, cx + cardW - 52, cy + 7, 44, 17, 8.5);
+        roundRectPath(ctx, bX, cy + 7, bW, 17, 8.5);
         ctx.fill();
         ctx.stroke();
         const badgeCol = unlocked ? '#a6ffe2' : '#ffe875';
-        ctx.font = `700 9.5px ${C.FONTS.DISPLAY}`;
+        ctx.font = `700 9px ${C.FONTS.DISPLAY}`;
         const badgeParts = unlocked
           ? [
-              { icon: 'check', r: 3.4, color: badgeCol, gap: 2 },
-              { text: `+${bonusDrops}`, color: badgeCol, gap: 1.5 },
-              { icon: 'gem', r: 3.3 }
+              { icon: 'check', r: 3.1, color: badgeCol, gap: 2.5 },
+              { text: tr.missionDone || 'DONE', color: badgeCol }
             ]
           : [
               { text: `+${bonusDrops}`, color: badgeCol, gap: 2 },
               { icon: 'gem', r: 3.3 }
             ];
-        this._drawUiRow(ctx, badgeParts, cx + cardW - 30, cy + 16, 'center', badgeCol);
+        this._drawUiRow(ctx, badgeParts, bX + bW * 0.5, cy + 16, 'center', badgeCol, bW - 6);
       }
 
       // Cozy twilight-cobalt display medallion showcasing the item itself cleanly!
@@ -10561,13 +11038,15 @@
 
       const avX = rx + 64;
       const avY = ry + rowH * 0.5;
+      const rowAccessory = isMe ? this.equippedAccessory || entry.accessory || 'none' : entry.accessory || 'none';
+      const rowColor = isMe ? this.equippedColor || entry.color || 'mint' : entry.color || 'mint';
       this._drawMiniJellyPreview(
         ctx,
         avX,
         avY,
         isChamp ? 13.5 : rk <= 3 ? 12 : 11,
-        entry.accessory || 'none',
-        entry.color || 'mint',
+        rowAccessory,
+        rowColor,
         isChamp
       );
 
@@ -10758,44 +11237,52 @@
       ctx.fill();
 
       // Cute comic eyes, cheeks, brows & smile scaled cleanly to preview size
-      const isDarkSkin = activeSkin === 'eightBall';
+      const isDarkSkin = activeSkin === 'eightBall' || activeSkin === 'galaxy' || activeSkin === 'magmaCore';
       const faceInk = isDarkSkin ? '#fff8eb' : ink;
+      const eyesHiddenByShades = Boolean(
+        JellyGame.Accessories &&
+        JellyGame.Accessories.hidesEyes &&
+        accessoryId &&
+        JellyGame.Accessories.hidesEyes(accessoryId)
+      );
       ctx.save();
       ctx.scale(eyeScale, eyeScale);
-      for (const side of [-1, 1]) {
-        const ex = side * 5.3;
-        if (isDarkSkin) {
-          ctx.fillStyle = '#fffdf7';
-          ctx.beginPath();
-          ctx.arc(ex, 0.4, 3.4, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = ink;
-          ctx.beginPath();
-          ctx.arc(ex, 0.4, 1.75, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(ex - 0.65, -0.45, 0.8, 0, Math.PI * 2);
-          ctx.fill();
-        } else {
-          ctx.fillStyle = ink;
-          ctx.beginPath();
-          ctx.arc(ex, 0.4, 2.9, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(ex - 0.9, -0.5, 1.05, 0, Math.PI * 2);
-          ctx.fill();
-        }
+      if (!eyesHiddenByShades) {
+        for (const side of [-1, 1]) {
+          const ex = side * 5.3;
+          if (isDarkSkin) {
+            ctx.fillStyle = '#fffdf7';
+            ctx.beginPath();
+            ctx.arc(ex, 0.4, 3.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = ink;
+            ctx.beginPath();
+            ctx.arc(ex, 0.4, 1.75, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(ex - 0.65, -0.45, 0.8, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = ink;
+            ctx.beginPath();
+            ctx.arc(ex, 0.4, 2.9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(ex - 0.9, -0.5, 1.05, 0, Math.PI * 2);
+            ctx.fill();
+          }
 
-        if (determined) {
-          ctx.strokeStyle = faceInk;
-          ctx.lineWidth = 2.0;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(ex - side * 2.9, -4.4);
-          ctx.lineTo(ex + side * 2.2, -3.0);
-          ctx.stroke();
+          if (determined) {
+            ctx.strokeStyle = faceInk;
+            ctx.lineWidth = 2.0;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(ex - side * 2.9, -4.4);
+            ctx.lineTo(ex + side * 2.2, -3.0);
+            ctx.stroke();
+          }
         }
       }
 
