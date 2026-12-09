@@ -2839,8 +2839,13 @@
 
       // Lv 7+ Divine Shockwave pushes back active boss cooldown & blasts golden radiance!
       if (spec.shockwave && this.activeBoss && !this.activeBoss.defeated) {
-        this.activeBoss.attackTimer = Math.min(this.activeBoss.attackTimer || 0, -1.2);
-        this.activeBoss.wallZap = null;
+        this.activeBoss.attackTimer = Math.max(this.activeBoss.attackTimer || 0, 1.8);
+        this.activeBoss.telegraphTimer = 0;
+        if (this.activeBoss.wallZap) {
+          this.activeBoss.wallZap.warningTimer = 0;
+          this.activeBoss.wallZap.activeTimer = 0;
+          this.activeBoss.wallZap.cooldown = Math.max(this.activeBoss.wallZap.cooldown || 0, 2.4);
+        }
       }
 
       const rescueLift = spec.rescueLift || 36;

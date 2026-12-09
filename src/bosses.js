@@ -701,6 +701,7 @@
 
       // Telegraphed wall zap logic on Aether, Glacius, Seraphos (or Ascended bosses) Phase 2+
       if (
+        this.wallZap &&
         (this.id === 'aether' || this.id === 'glacius' || this.id === 'seraphos' || this.isAscended) &&
         this.phase >= 2
       ) {
@@ -933,8 +934,10 @@
 
       if (this.hp <= 0) {
         this.defeated = true;
-        this.wallZap.activeTimer = 0;
-        this.wallZap.warningTimer = 0;
+        if (this.wallZap) {
+          this.wallZap.activeTimer = 0;
+          this.wallZap.warningTimer = 0;
+        }
         if (audio) audio.playBossDefeat();
         if (particles) {
           particles.spawnCollectBurst(this.x, this.y, 4);
@@ -970,7 +973,7 @@
     }
 
     checkWallZapHazard(player) {
-      if (this.defeated || this.wallZap.activeTimer <= 0 || !player.alive) return false;
+      if (this.defeated || !this.wallZap || this.wallZap.activeTimer <= 0 || !player.alive) return false;
       const z = this.wallZap;
       const wallEdgeX = z.side < 0 ? C.WALL_WIDTH : C.WIDTH - C.WALL_WIDTH;
       const px = player.positionX;
@@ -1011,7 +1014,7 @@
       this._drawArenaSeals(ctx, cameraY, accent, t);
 
       // 2. Telegraphed Wall Zap Hazard (Aether, Glacius, Seraphos & Ascended Phase 2+)
-      if (this.wallZap.warningTimer > 0 || this.wallZap.activeTimer > 0) {
+      if (this.wallZap && (this.wallZap.warningTimer > 0 || this.wallZap.activeTimer > 0)) {
         this._drawWallZap(ctx, cameraY, accent, t);
       }
 
