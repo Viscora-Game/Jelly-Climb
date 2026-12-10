@@ -786,16 +786,52 @@
     }
 
     _syncProgressionUnlockedItems(pState) {
-      if (!pState || !Array.isArray(pState.unlockedRewards)) return;
-      let changed = false;
-      for (let i = 0; i < pState.unlockedRewards.length; i++) {
-        const id = pState.unlockedRewards[i];
-        if (id && !this.unlockedAccessories.has(id)) {
-          this.unlockedAccessories.add(id);
-          changed = true;
+      if (!pState) return;
+      let accChanged = false;
+      if (Array.isArray(pState.unlockedRewards)) {
+        for (let i = 0; i < pState.unlockedRewards.length; i++) {
+          const id = pState.unlockedRewards[i];
+          if (id && !this.unlockedAccessories.has(id)) {
+            this.unlockedAccessories.add(id);
+            accChanged = true;
+          }
         }
       }
-      if (changed) {
+      if (pState.vipMaxed) {
+        if (JellyGame.Accessories && Array.isArray(JellyGame.Accessories.LIST)) {
+          for (let i = 0; i < JellyGame.Accessories.LIST.length; i++) {
+            const id = JellyGame.Accessories.LIST[i].id;
+            if (id && !this.unlockedAccessories.has(id)) {
+              this.unlockedAccessories.add(id);
+              accChanged = true;
+            }
+          }
+        }
+        if (C.JELLY_COLORS) {
+          let colChanged = false;
+          for (let i = 0; i < C.JELLY_COLORS.length; i++) {
+            const cid = C.JELLY_COLORS[i].id;
+            if (cid && !this.unlockedColors.has(cid)) {
+              this.unlockedColors.add(cid);
+              colChanged = true;
+            }
+          }
+          if (colChanged) this._saveUnlockedColors();
+        }
+        const maxed = { shield: 10, airDash: 10, chrono: 10, angel: 10, flameRage: 10, dualCore: 1 };
+        let abChanged = false;
+        for (const k of Object.keys(maxed)) {
+          if ((this.abilityLevels[k] || 0) < maxed[k]) {
+            this.abilityLevels[k] = maxed[k];
+            abChanged = true;
+          }
+        }
+        if (abChanged) {
+          this._saveAbilityLevels();
+          this._syncRunAbilityState();
+        }
+      }
+      if (accChanged) {
         this._saveUnlocked();
       }
     }

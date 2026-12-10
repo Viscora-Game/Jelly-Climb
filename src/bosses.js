@@ -884,7 +884,8 @@
       }
       if (this.playerBounceCooldown > 0) return null;
 
-      // 1. Orbiting Shield Orbs deflect player cleanly without taking HP or hurting player
+      // 1. Orbiting Shield Orbs deflect player cleanly (unless Flame Rage is active, which pierces through!)
+      const isFlameRage = Boolean(player.flameRageTimer > 0);
       for (let i = 0; i < this.orbitOrbs.length; i++) {
         const orb = this.orbitOrbs[i];
         const pos = this._getOrbitOrbPosition(orb);
@@ -892,6 +893,13 @@
         const dy = player.positionY - pos.y;
         const dist = Math.hypot(dx, dy);
         if (dist <= orb.r + player.radius * 0.85) {
+          if (isFlameRage) {
+            // Pierce straight through orbiting shield orbs in a burst of sparks!
+            if (particles) {
+              particles.spawnSparkBurst(pos.x, pos.y, 0, '#ff9f43', 6);
+            }
+            continue;
+          }
           this.playerBounceCooldown = 0.22;
           const nx = dist > 0.1 ? dx / dist : (player.positionX < this.x ? -1 : 1);
           const ny = dist > 0.1 ? dy / dist : 0.4;
@@ -914,7 +922,8 @@
         return null;
       }
 
-      const isCrit = tempoTier >= 4;
+      // Balanced Flame Rage boss damage: pierces shields safely, capped to 1 damage per hit
+      const isCrit = !isFlameRage && tempoTier >= 4;
       const dmg = isCrit ? 2 : 1;
       this.hp = Math.max(0, this.hp - dmg);
       this.hurtFlashTimer = 0.24;

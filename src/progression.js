@@ -138,6 +138,7 @@
     _applyServerState(data) {
       if (!data || !data.calendar || !data.quests) return;
       this.state.serverDate = data.serverDate || getUtcDateKey();
+      if (data.vipMaxed) this.state.vipMaxed = true;
       this.state.calendar = Object.assign({}, this.state.calendar, data.calendar);
       // Merge stats monotonically so local unsynced gains aren't wiped
       const mergedStats = Object.assign({}, this.state.quests.stats, data.quests.stats);
