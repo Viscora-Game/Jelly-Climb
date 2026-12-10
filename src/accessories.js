@@ -14,9 +14,9 @@
   // Balanced arcade progression across Head (8), Face/Eyewear (7), and Back/Aura (3)
   const ACCESSORIES = Object.freeze([
     // --- HEAD / HATS ---
-    { id: 'leaf', name: 'Minik Filiz', slot: 'head', rarity: 'common', unlockType: 'drops', cost: 80 },
-    { id: 'headband', name: 'Ninja Bandı', slot: 'head', rarity: 'common', unlockType: 'drops', cost: 140 },
-    { id: 'cap', name: 'Sokak Şapkası', slot: 'head', rarity: 'common', unlockType: 'drops', cost: 180 },
+    { id: 'leaf', name: 'Minik Filiz', slot: 'head', rarity: 'common', unlockType: 'calendar', calendarDay: 1, cost: 80 },
+    { id: 'headband', name: 'Ninja Bandı', slot: 'head', rarity: 'common', unlockType: 'calendar', calendarDay: 10, cost: 140 },
+    { id: 'cap', name: 'Sokak Şapkası', slot: 'head', rarity: 'common', unlockType: 'calendar', calendarDay: 5, cost: 180 },
     { id: 'beanie', name: 'Pervane Şapka', slot: 'head', rarity: 'rare', unlockType: 'drops', cost: 280 },
     { id: 'wizard', name: 'Büyücü Şapkası', slot: 'head', rarity: 'epic', unlockType: 'drops', cost: 680 },
     { id: 'crown', name: 'Altın Taç', slot: 'head', rarity: 'legendary', unlockType: 'drops', cost: 1650 },
@@ -58,8 +58,8 @@
     },
 
     // --- FACE / EYEWEAR ---
-    { id: 'glasses', name: 'Havalı Gözlük', slot: 'face', rarity: 'common', unlockType: 'drops', cost: 90 },
-    { id: 'roundglasses', name: 'Bilgin Gözlüğü', slot: 'face', rarity: 'common', unlockType: 'drops', cost: 150 },
+    { id: 'glasses', name: 'Havalı Gözlük', slot: 'face', rarity: 'common', unlockType: 'calendar', calendarDay: 3, cost: 90 },
+    { id: 'roundglasses', name: 'Bilgin Gözlüğü', slot: 'face', rarity: 'common', unlockType: 'calendar', calendarDay: 18, cost: 150 },
     { id: 'heartglasses', name: 'Kalp Gözlük', slot: 'face', rarity: 'rare', unlockType: 'drops', cost: 260 },
     { id: 'shades', name: 'Üçgen Gözlük', slot: 'face', rarity: 'rare', unlockType: 'drops', cost: 340 },
     { id: 'goggles', name: 'Kaşif Gözlüğü', slot: 'face', rarity: 'rare', unlockType: 'drops', cost: 420 },

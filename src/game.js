@@ -922,7 +922,12 @@
         const list = JellyGame.Accessories.SHOP_LIST || JellyGame.Accessories.LIST;
         for (let i = 0; i < list.length; i++) {
           const acc = list[i];
-          if (!this.unlockedAccessories.has(acc.id) && this.gems >= acc.cost) {
+          if (
+            !this.unlockedAccessories.has(acc.id) &&
+            acc.unlockType !== 'calendar' &&
+            acc.unlockType !== 'milestone' &&
+            this.gems >= acc.cost
+          ) {
             return true;
           }
         }
