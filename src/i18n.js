@@ -67,6 +67,14 @@
       powerReviveUnit: 'revive',
       powerRevivesUnit: 'revives',
       powerTriggerShell: 'CRYSTAL SHELL!',
+      powerHintHead: 'New power',
+      powerHowTo: {
+        shield: 'Tap the orb or double-tap: a bubble absorbs one hit!',
+        airDash: 'In mid-air, drag & release for a second launch!',
+        chrono: 'Tap the orb or double-tap: rewind to safety!',
+        angel: 'Automatic: if you fall, the angel lifts you to a wall!',
+        flameRage: 'Tap the orb or double-tap: become an unstoppable fireball!'
+      },
       powerTriggerDash: 'HYDRO DASH!',
       powerTriggerChrono: 'TIME REWIND!',
       powerTriggerAngel: 'GUARDIAN ANGEL!',
@@ -386,6 +394,14 @@
       powerReviveUnit: 'hak',
       powerRevivesUnit: 'hak',
       powerTriggerShell: 'KRİSTAL KALKAN!',
+      powerHintHead: 'Yeni güç',
+      powerHowTo: {
+        shield: 'Küreye dokun ya da çift dokun: kalkan bir darbeyi emer!',
+        airDash: 'Havadayken çek ve bırak: ikinci bir fırlatış!',
+        chrono: 'Küreye dokun ya da çift dokun: güvenli ana geri sar!',
+        angel: 'Otomatik: düşersen melek seni bir duvara taşır!',
+        flameRage: 'Küreye dokun ya da çift dokun: durdurulamaz ateş topu ol!'
+      },
       powerTriggerDash: 'HAVA ATILIMI!',
       powerTriggerChrono: 'ZAMAN GERİ SARILDI!',
       powerTriggerAngel: 'KORUYUCU MELEK!',

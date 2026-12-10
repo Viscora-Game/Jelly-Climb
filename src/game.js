@@ -26,7 +26,8 @@
     BOSSES_DEFEATED: 'jelly_climb_bosses_defeated',
     ABILITY_LEVELS: 'jelly_climb_ability_levels',
     EQUIPPED_ABILITY: 'jelly_climb_equipped_ability',
-    EQUIPPED_ABILITY_2: 'jelly_climb_equipped_ability_2'
+    EQUIPPED_ABILITY_2: 'jelly_climb_equipped_ability_2',
+    POWER_HINTS_SEEN: 'jelly_climb_power_hints_seen'
   });
 
   function clamp(val, min, max) {
@@ -133,6 +134,9 @@
 
       // Tutorial & Mode state ('tutorial' | 'classic' | 'rising')
       this.tutorialDone = this._loadBool(STORAGE_KEYS.TUTORIAL_DONE, false);
+      this.powerHintsSeen = this._loadPowerHintsSeen();
+      this.powerHintQueue = [];
+      this.powerHint = null;
       this.gameMode = this._loadInitialMode();
       this.tutorialStepIdx = 0;
       this.tutorialCompletedThisRun = false;
@@ -620,6 +624,63 @@
       } catch (_) {}
     }
 
+    _loadPowerHintsSeen() {
+      const seen = Object.create(null);
+      try {
+        const raw = global.localStorage.getItem(STORAGE_KEYS.POWER_HINTS_SEEN);
+        const list = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(list)) {
+          for (const id of list) {
+            if (typeof id === 'string') seen[id] = true;
+          }
+        }
+      } catch (_) {}
+      return seen;
+    }
+
+    _markPowerHintSeen(id) {
+      if (!id || this.powerHintsSeen[id]) return;
+      this.powerHintsSeen[id] = true;
+      try {
+        global.localStorage.setItem(STORAGE_KEYS.POWER_HINTS_SEEN, JSON.stringify(Object.keys(this.powerHintsSeen)));
+      } catch (_) {}
+    }
+
+    /** First run with a freshly equipped power shows a one-time "how to use" card at the bottom. */
+    _queuePowerHints() {
+      this.powerHintQueue = [];
+      this.powerHint = null;
+      if (this.gameMode === 'tutorial') return;
+      const ids = [this.equippedAbility, this.secondaryAbility];
+      for (const id of ids) {
+        if (id && id !== 'none' && id !== 'dualCore' && !this.powerHintsSeen[id] && this.getAbilityLevel(id) >= 1) {
+          this.powerHintQueue.push(id);
+        }
+      }
+      if (this.powerHintQueue.length) {
+        // Small delay so the card lands after the run camera settles
+        this.powerHintDelay = 0.7;
+      }
+    }
+
+    _updatePowerHint(dt) {
+      if (this.state !== 'playing') return;
+      if (!this.powerHint) {
+        if (!this.powerHintQueue.length) return;
+        this.powerHintDelay = Math.max(0, (this.powerHintDelay || 0) - dt);
+        if (this.powerHintDelay > 0) return;
+        const id = this.powerHintQueue.shift();
+        this.powerHint = { id, timer: 5.2, maxTimer: 5.2 };
+        this._markPowerHintSeen(id);
+        return;
+      }
+      this.powerHint.timer = Math.max(0, this.powerHint.timer - dt);
+      if (this.powerHint.timer <= 0) {
+        this.powerHint = null;
+        this.powerHintDelay = 0.35;
+      }
+    }
+
     _getMaxedPowerCount() {
       let count = 0;
       for (const k of ['shield', 'airDash', 'chrono', 'angel', 'flameRage']) {
@@ -726,7 +787,11 @@
         global.localStorage.removeItem(STORAGE_KEYS.EQUIPPED_ABILITY_2);
         global.localStorage.removeItem(STORAGE_KEYS.TUTORIAL_DONE);
         global.localStorage.removeItem(STORAGE_KEYS.GAME_MODE);
+        global.localStorage.removeItem(STORAGE_KEYS.POWER_HINTS_SEEN);
       } catch (_) {}
+      this.powerHintsSeen = Object.create(null);
+      this.powerHintQueue = [];
+      this.powerHint = null;
 
       this.bestMeters = 0;
       this.bestRisingMeters = 0;
@@ -2627,6 +2692,7 @@
         this.generator.generateUpTo(this.cameraY - C.GEN_LOOKAHEAD_PX);
       }
 
+      this._queuePowerHints();
       this.audio.setMusicContext('playing', this.gameMode, 1);
     }
 
@@ -2691,6 +2757,7 @@
           this.rewardToast = null;
         }
       }
+      this._updatePowerHint(dt);
 
       if (this.state === 'menu') {
         this.player.updateVisuals(dt);
@@ -4856,6 +4923,9 @@
         }
         if (this.rewardToast) {
           this._drawRewardToast(ctx);
+        }
+        if (this.powerHint && this.state === 'playing') {
+          this._drawPowerHint(ctx);
         }
         if (this.state === 'dead' && this.deathTimer >= 0.35 && !this.activeModal) {
           this._drawDeathOverlay(ctx);
@@ -9287,6 +9357,73 @@
         }
       }
 
+      ctx.restore();
+    }
+
+    _drawPowerHint(ctx) {
+      const hint = this.powerHint;
+      const Ab = JellyGame.Abilities;
+      if (!hint || !Ab) return;
+      const def = Ab.getById(hint.id);
+      if (!def) return;
+      const tr = this.t();
+      const Art = JellyGame.Art;
+      const ink = (Art && Art.PALETTE.INK) || '#1b1136';
+      const t = hint.timer;
+      const maxT = hint.maxTimer || 5.2;
+      const inOut = t > maxT - 0.35 ? (maxT - t) / 0.35 : t < 0.45 ? t / 0.45 : 1;
+      const k = clamp(inOut, 0, 1);
+
+      const w = C.WIDTH - 40;
+      const h = 62;
+      const x = 20;
+      // Sits above the bottom-right Ability Orb so it never covers the button
+      const y = C.HEIGHT - 168 + (1 - this._easeOutBack(k)) * 30;
+
+      ctx.save();
+      ctx.globalAlpha = k;
+      if (Art) {
+        Art.drawCartoonCard(ctx, x, y, w, h, 'cream', 22);
+      } else {
+        ctx.fillStyle = '#fff7e5';
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 2.4;
+        roundRectPath(ctx, x, y, w, h, 22);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Power medallion with its own colors and a little bounce
+      const mx = x + 34;
+      const my = y + h * 0.5;
+      const bob = Math.sin(this.hintTime * 6) * 1.6;
+      ctx.fillStyle = def.primaryColor;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(mx, my + bob, 19, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      if (Ab.drawIcon) Ab.drawIcon(ctx, hint.id, mx, my + bob - 1, 11, this.hintTime);
+
+      const name = (tr.abilityNames && tr.abilityNames[hint.id]) || hint.id;
+      const howTo = (tr.powerHowTo && tr.powerHowTo[hint.id]) || '';
+
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.font = `700 10.5px ${C.FONTS.DISPLAY}`;
+      ctx.fillStyle = '#b0390c';
+      ctx.fillText(`${tr.powerHintHead || 'NEW POWER'} · ${name}`.toUpperCase(), x + 62, y + 19, w - 76);
+
+      ctx.fillStyle = ink;
+      ctx.font = `700 12.5px ${C.FONTS.DISPLAY}`;
+      ctx.fillText(howTo, x + 62, y + 41, w - 76);
+
+      // Countdown sliver in the power's accent color
+      const prog = clamp(t / maxT, 0, 1);
+      ctx.fillStyle = def.primaryColor;
+      roundRectPath(ctx, x + 62, y + h - 9, (w - 82) * prog, 3.5, 1.75);
+      ctx.fill();
       ctx.restore();
     }
 
