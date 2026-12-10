@@ -5,6 +5,7 @@
 
   const LB_KEYS = Object.freeze({
     PLAYER_ID: 'jelly_climb_player_id',
+    PLAYER_KEY: 'jelly_climb_player_key',
     NICKNAME: 'jelly_climb_nickname',
     CACHE: 'jelly_climb_lb_cache'
   });
@@ -18,6 +19,20 @@
     const rand = Math.random().toString(36).slice(2, 12);
     const ts = Date.now().toString(36);
     return ('jc_' + ts + rand).slice(0, 24);
+  }
+
+  // Private per-device key: proves to the server that this device owns its playerId.
+  function generatePlayerKey() {
+    try {
+      if (global.crypto && typeof global.crypto.getRandomValues === 'function') {
+        const bytes = new Uint8Array(20);
+        global.crypto.getRandomValues(bytes);
+        return 'pk_' + Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+      }
+    } catch (_) {}
+    let out = 'pk_';
+    while (out.length < 43) out += Math.random().toString(36).slice(2);
+    return out.slice(0, 43);
   }
 
   function sanitizeNick(raw) {
@@ -55,6 +70,8 @@
   class LeaderboardClient {
     constructor() {
       this.playerId = this._loadOrCreatePlayerId();
+      this.playerKey = this._loadOrCreatePlayerKey();
+      this.runTokens = { classic: null, rising: null };
       this.nickname = this._loadOrCreateNickname();
       this.storageSource = 'offline'; // 'mongodb' | 'local' | 'offline'
       this.loading = false;
@@ -88,6 +105,38 @@
       } catch (_) {
         return generatePlayerId();
       }
+    }
+
+    _loadOrCreatePlayerKey() {
+      try {
+        const existing = global.localStorage.getItem(LB_KEYS.PLAYER_KEY);
+        if (existing && /^[a-zA-Z0-9_-]{24,80}$/.test(existing)) {
+          return existing;
+        }
+        const created = generatePlayerKey();
+        global.localStorage.setItem(LB_KEYS.PLAYER_KEY, created);
+        return created;
+      } catch (_) {
+        return generatePlayerKey();
+      }
+    }
+
+    /** Asks the server for a signed run token at the start of a run (scores are checked against it). */
+    async startRun(mode) {
+      if (mode !== 'classic' && mode !== 'rising') return;
+      this.runTokens[mode] = null;
+      const base = this._apiBase();
+      if (base === null) return;
+      try {
+        const json = await this._fetchJson(`${base}/api/leaderboard/run`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ playerId: this.playerId, mode })
+        });
+        if (json && json.ok && typeof json.runToken === 'string') {
+          this.runTokens[mode] = json.runToken;
+        }
+      } catch (_) {}
     }
 
     _loadOrCreateNickname() {
@@ -289,7 +338,7 @@
       return this.data[targetMode];
     }
 
-    async submitScore({ mode, meters, maxTempo, color, accessory }) {
+    async submitScore({ mode, meters, maxTempo, color, accessory, fromRun = false }) {
       if ((mode !== 'classic' && mode !== 'rising') || meters <= 0) return null;
 
       this._updateLocalModeEntry(mode, meters, maxTempo, color, accessory);
@@ -306,6 +355,8 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             playerId: this.playerId,
+            playerKey: this.playerKey,
+            runToken: fromRun ? this.runTokens[mode] || undefined : undefined,
             nickname: this.nickname,
             mode,
             meters,
@@ -365,6 +416,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             playerId: this.playerId,
+            playerKey: this.playerKey,
             nickname: nickname || this.nickname,
             color: color || 'mint',
             accessory: accessory || 'none'
@@ -382,7 +434,7 @@
       if (base !== null && oldId) {
         try {
           await this._fetchJson(
-            `${base}/api/leaderboard/player/${encodeURIComponent(oldId)}`,
+            `${base}/api/leaderboard/player/${encodeURIComponent(oldId)}?key=${encodeURIComponent(this.playerKey)}`,
             { method: 'DELETE' }
           );
         } catch (_) {}
@@ -390,6 +442,8 @@
 
       const freshId = generatePlayerId();
       this.playerId = freshId;
+      this.playerKey = generatePlayerKey();
+      this.runTokens = { classic: null, rising: null };
       this.nickname = `JELLY-${freshId.slice(-4).toUpperCase()}`;
       this.data = {
         classic: { entries: [], playerEntry: null, playerRank: null, totalPlayers: 0 },
@@ -398,6 +452,7 @@
 
       try {
         global.localStorage.setItem(LB_KEYS.PLAYER_ID, this.playerId);
+        global.localStorage.setItem(LB_KEYS.PLAYER_KEY, this.playerKey);
         global.localStorage.setItem(LB_KEYS.NICKNAME, this.nickname);
         global.localStorage.removeItem(LB_KEYS.CACHE);
       } catch (_) {}

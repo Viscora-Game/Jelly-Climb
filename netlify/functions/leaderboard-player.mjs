@@ -8,7 +8,11 @@ export default async (req, context) => {
   syncNetlifyEnv();
   try {
     const playerId = context && context.params && context.params.playerId;
-    const out = await serverlessStore.deletePlayerRecords(playerId);
+    const url = new URL(req.url);
+    const out = await serverlessStore.deletePlayerRecords(playerId, {
+      playerKey: url.searchParams.get('key') || '',
+      adminKey: url.searchParams.get('adminKey') || ''
+    });
     return jsonResponse(out.body, out.status);
   } catch (err) {
     console.error('[netlify/api/leaderboard/player] Error:', err);

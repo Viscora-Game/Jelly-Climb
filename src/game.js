@@ -2577,7 +2577,8 @@
           meters: this.currentMeters,
           maxTempo: this.runMaxTempo,
           color: this.equippedColor,
-          accessory: this.equippedAccessory
+          accessory: this.equippedAccessory,
+          fromRun: true
         });
       }
     }
@@ -2693,6 +2694,9 @@
       }
 
       this._queuePowerHints();
+      if (this.leaderboard && (this.gameMode === 'classic' || this.gameMode === 'rising')) {
+        this.leaderboard.startRun(this.gameMode);
+      }
       this.audio.setMusicContext('playing', this.gameMode, 1);
     }
 

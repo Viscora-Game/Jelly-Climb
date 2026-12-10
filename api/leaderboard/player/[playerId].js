@@ -19,7 +19,11 @@ module.exports = async function handler(req, res) {
       return;
     }
     const playerId = req.query && req.query.playerId;
-    const out = await serverlessStore.deletePlayerRecords(playerId);
+    const q = req.query || {};
+    const out = await serverlessStore.deletePlayerRecords(playerId, {
+      playerKey: q.key || '',
+      adminKey: q.adminKey || ''
+    });
     res.statusCode = out.status;
     res.end(JSON.stringify(out.body));
   } catch (err) {

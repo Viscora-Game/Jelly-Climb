@@ -269,6 +269,13 @@ async function handleRequest(req, res) {
       return;
     }
 
+    if (pathname === '/api/leaderboard/run' && req.method === 'POST') {
+      const body = await readJsonBody(req);
+      const out = store.startRun(body);
+      sendJson(res, out.status, out.body);
+      return;
+    }
+
     if (pathname === '/api/leaderboard/profile' && req.method === 'PATCH') {
       const body = await readJsonBody(req);
       const out = await store.updateProfile(body);
@@ -278,7 +285,10 @@ async function handleRequest(req, res) {
 
     if (pathname.startsWith('/api/leaderboard/player/') && req.method === 'DELETE') {
       const id = pathname.slice('/api/leaderboard/player/'.length);
-      const out = await store.deletePlayerRecords(id);
+      const out = await store.deletePlayerRecords(id, {
+        playerKey: parsedUrl.searchParams.get('key') || '',
+        adminKey: parsedUrl.searchParams.get('adminKey') || ''
+      });
       sendJson(res, out.status, out.body);
       return;
     }
