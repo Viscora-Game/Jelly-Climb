@@ -89,8 +89,10 @@
   }
 
   class ProgressionClient {
-    constructor(playerId) {
+    constructor(playerId, getPlayerKey) {
       this.playerId = playerId || '';
+      // Private device key (owned by the leaderboard client) proving this device owns playerId
+      this._getPlayerKey = typeof getPlayerKey === 'function' ? getPlayerKey : () => '';
       this.storageSource = 'offline';
       this.loading = false;
       this.claiming = false;
@@ -245,7 +247,8 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             action: 'claim_daily_gift',
-            playerId: this.playerId
+            playerId: this.playerId,
+            playerKey: this._getPlayerKey() || undefined
           })
         })
           .then((res) => res.json().catch(() => null))
@@ -322,6 +325,7 @@
           body: JSON.stringify({
             action: 'sync_stats',
             playerId: this.playerId,
+            playerKey: this._getPlayerKey() || undefined,
             stats: this.state.quests.stats
           })
         });
@@ -364,6 +368,7 @@
           body: JSON.stringify({
             action: 'claim_quest',
             playerId: this.playerId,
+            playerKey: this._getPlayerKey() || undefined,
             questId,
             stats: this.state.quests.stats
           })

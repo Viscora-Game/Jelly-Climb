@@ -105,7 +105,8 @@
       this.progression =
         JellyGame.Progression && JellyGame.Progression.ProgressionClient
           ? new JellyGame.Progression.ProgressionClient(
-              this.leaderboard ? this.leaderboard.playerId : ''
+              this.leaderboard ? this.leaderboard.playerId : '',
+              () => (this.leaderboard ? this.leaderboard.playerKey : '')
             )
           : null;
       this.giftScrollY = 0;
