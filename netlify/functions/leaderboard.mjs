@@ -28,7 +28,10 @@ export default async (req) => {
 
     if (req.method === 'POST') {
       const body = await parseRequestJson(req);
-      const out = await serverlessStore.submitScore(body);
+      const out = await serverlessStore.submitScore(body, {
+        origin: req.headers.get('origin') || '',
+        userAgent: req.headers.get('user-agent') || ''
+      });
       return jsonResponse(out.body, out.status);
     }
 

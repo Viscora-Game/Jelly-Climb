@@ -36,7 +36,10 @@ module.exports = async function handler(req, res) {
 
     if (req.method === 'POST') {
       const body = await parseJsonBody(req);
-      const out = await serverlessStore.submitScore(body);
+      const out = await serverlessStore.submitScore(body, {
+        origin: (req.headers && req.headers.origin) || '',
+        userAgent: (req.headers && req.headers['user-agent']) || ''
+      });
       res.statusCode = out.status;
       res.end(JSON.stringify(out.body));
       return;

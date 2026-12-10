@@ -264,7 +264,10 @@ async function handleRequest(req, res) {
 
     if (pathname === '/api/leaderboard' && req.method === 'POST') {
       const body = await readJsonBody(req);
-      const out = await store.submitScore(body);
+      const out = await store.submitScore(body, {
+        origin: req.headers.origin || '',
+        userAgent: req.headers['user-agent'] || ''
+      });
       sendJson(res, out.status, out.body);
       return;
     }
