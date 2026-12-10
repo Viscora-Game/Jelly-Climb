@@ -131,16 +131,16 @@
       return this.wallAttached !== 0 || this.floorAttached;
     }
 
-    beginAim() {
-      if (!this.isAttached() || !this.alive) return;
+    beginAim(allowMidAir = false) {
+      if ((!this.isAttached() && !allowMidAir) || !this.alive) return;
       this.isAiming = true;
       this.aimValid = false;
       this.dragStrength = 0;
       this.launchPower = 0;
     }
 
-    updateAim(pullDx, pullDy, tempoTier = 1) {
-      if (!this.isAttached() || !this.alive) {
+    updateAim(pullDx, pullDy, tempoTier = 1, allowMidAir = false) {
+      if ((!this.isAttached() && !allowMidAir) || !this.alive) {
         this.isAiming = false;
         this.aimValid = false;
         return;
@@ -224,8 +224,8 @@
     /**
      * Releases the stretched jelly, returning launch info if fired.
      */
-    releaseLaunch() {
-      if (!this.isAttached() || !this.alive || !this.isAiming || !this.aimValid) {
+    releaseLaunch(allowMidAir = false) {
+      if ((!this.isAttached() && !allowMidAir) || !this.alive || !this.isAiming || !this.aimValid) {
         this.cancelAim();
         return null;
       }
@@ -235,27 +235,31 @@
       const strength = this.dragStrength;
       const power = this.launchPower;
 
-      // Capture sticky pad point for snapback recoil before detaching
-      let recoilX = this.positionX;
-      let recoilY = this.positionY;
-      if (this.wallAttached < 0) {
-        recoilX = C.WALL_WIDTH;
-      } else if (this.wallAttached > 0) {
-        recoilX = C.WIDTH - C.WALL_WIDTH;
-      } else if (this.floorAttached) {
-        recoilY = C.FLOOR_Y;
+      // Capture sticky pad point for snapback recoil before detaching (only when attached)
+      if (this.isAttached()) {
+        let recoilX = this.positionX;
+        let recoilY = this.positionY;
+        if (this.wallAttached < 0) {
+          recoilX = C.WALL_WIDTH;
+        } else if (this.wallAttached > 0) {
+          recoilX = C.WIDTH - C.WALL_WIDTH;
+        } else if (this.floorAttached) {
+          recoilY = C.FLOOR_Y;
+        }
+        this.snapRecoil = {
+          x: recoilX,
+          y: recoilY,
+          dirX,
+          dirY,
+          wallSide: this.wallAttached,
+          isFloor: this.floorAttached,
+          age: 0,
+          dur: 0.15,
+          strength
+        };
+      } else {
+        this.snapRecoil = null;
       }
-      this.snapRecoil = {
-        x: recoilX,
-        y: recoilY,
-        dirX,
-        dirY,
-        wallSide: this.wallAttached,
-        isFloor: this.floorAttached,
-        age: 0,
-        dur: 0.15,
-        strength
-      };
 
       this.velocityX = dirX * power;
       this.velocityY = dirY * power;

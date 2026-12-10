@@ -24,7 +24,7 @@
       accentColor: '#ffeaa7',
       unlockCost: 110,
       upgradeCosts: Object.freeze([55, 80, 110, 145, 190, 245, 310, 385, 470]),
-      cooldowns: Object.freeze([60, 55, 50, 45, 40, 36, 32, 28, 24, 20])
+      cooldowns: Object.freeze([25, 23, 21, 19, 17, 15, 13, 11, 9, 7])
     },
     {
       id: 'chrono',

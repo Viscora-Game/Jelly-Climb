@@ -201,6 +201,7 @@
       this.flameRageTimer = 0;
       this.flameRageDuration = 0;
       this.flameRageClothes = [];
+      this.airDashAiming = false;
       this.shockwaveRings = [];
       this.lastTapInfo = { time: 0, x: 0, y: 0 };
       this._syncRunAbilityState();
@@ -658,6 +659,7 @@
       this.flameRageTimer = 0;
       this.flameRageDuration = 0;
       this.flameRageClothes = [];
+      this.airDashAiming = false;
       if (this.player) this.player.flameRageTimer = 0;
       this.shockwaveRings = [];
 
@@ -1411,20 +1413,7 @@
           return;
         }
 
-        // Mid-air single tap with Air Dash equipped instantly redirects Jelly left/right!
-        if (
-          this.state === 'playing' &&
-          !this.player.isAttached() &&
-          this.equippedAbility === 'airDash' &&
-          this.abilityCooldown <= 0 &&
-          this.getAbilityLevel('airDash') >= 1
-        ) {
-          if (this._tryActivateAbility(pt.x, pt.y, false)) {
-            return;
-          }
-        }
-
-        // Quick airborne double-tap triggers other active abilities (Shield / Chrono)
+        // Quick airborne double-tap triggers other active abilities (Shield / Chrono / Flame Rage)
         const nowSec =
           (global.performance && typeof global.performance.now === 'function'
             ? global.performance.now()
@@ -1432,6 +1421,7 @@
         if (
           this.state === 'playing' &&
           !this.player.isAttached() &&
+          this.equippedAbility !== 'airDash' &&
           nowSec - this.lastTapInfo.time <= 0.32 &&
           Math.hypot(pt.x - this.lastTapInfo.x, pt.y - this.lastTapInfo.y) <= 72
         ) {
@@ -1458,7 +1448,11 @@
         } catch (_) {}
 
         if (this.player.isAttached()) {
-          this.player.beginAim();
+          this.airDashAiming = false;
+          this.player.beginAim(false);
+        } else if (this._canMidAirDashAim()) {
+          this.airDashAiming = true;
+          this.player.beginAim(true);
         }
       };
 
@@ -1514,12 +1508,24 @@
         this.pointer.currY = pt.y;
 
         if (this.state === 'playing' && this.player.isAttached()) {
+          this.airDashAiming = false;
           if (!this.player.isAiming) {
-            this.player.beginAim();
+            this.player.beginAim(false);
           }
           const dx = this.pointer.currX - this.pointer.startX;
           const dy = this.pointer.currY - this.pointer.startY;
-          this.player.updateAim(dx, dy, this.tempoTier);
+          this.player.updateAim(dx, dy, this.tempoTier, false);
+
+          if (this.player.aimValid) {
+            this.audio.playStretchTick(this.player.dragStrength);
+          }
+        } else if (this.state === 'playing' && this.airDashAiming && !this.player.isAttached()) {
+          if (!this.player.isAiming) {
+            this.player.beginAim(true);
+          }
+          const dx = this.pointer.currX - this.pointer.startX;
+          const dy = this.pointer.currY - this.pointer.startY;
+          this.player.updateAim(dx, dy, this.tempoTier, true);
 
           if (this.player.aimValid) {
             this.audio.playStretchTick(this.player.dragStrength);
@@ -1590,13 +1596,23 @@
         if (e.pointerId !== this.activePointerId) return;
         e.preventDefault();
 
-        if (!canceled && !this.activeModal && this.state === 'playing' && this.player.isAttached()) {
+        if (!canceled && !this.activeModal && this.state === 'playing' && this.airDashAiming && !this.player.isAttached()) {
+          const dx = this.pointer.currX - this.pointer.startX;
+          const dy = this.pointer.currY - this.pointer.startY;
+          this.player.updateAim(dx, dy, this.tempoTier, true);
+          const shot = this.player.releaseLaunch(true);
+          this.airDashAiming = false;
+          if (shot) {
+            this._commitAirDashShot(shot);
+          }
+        } else if (!canceled && !this.activeModal && this.state === 'playing' && this.player.isAttached()) {
+          this.airDashAiming = false;
           const dx = this.pointer.currX - this.pointer.startX;
           const dy = this.pointer.currY - this.pointer.startY;
           const dragDist = Math.hypot(dx, dy);
-          this.player.updateAim(dx, dy, this.tempoTier);
+          this.player.updateAim(dx, dy, this.tempoTier, false);
 
-          const shot = this.player.releaseLaunch();
+          const shot = this.player.releaseLaunch(false);
           if (shot) {
             this.lastTapInfo.time = 0;
             this._onPlayerLaunch(shot);
@@ -1620,6 +1636,7 @@
         }
 
         this.audio.resetStretchTick();
+        this.airDashAiming = false;
         this.pointer.isDown = false;
         this.activePointerId = null;
       };
@@ -2729,9 +2746,11 @@
         return;
       }
 
-      // Micro slow-mo dilation during Close Call moments
+      // Micro slow-mo dilation during Close Call moments or Mid-Air Dash slingshot aiming!
       let simDt = dt;
-      if (this.slowMoTimer > 0) {
+      if (this.airDashAiming && !this.player.isAttached() && this.state === 'playing') {
+        simDt = dt * 0.25;
+      } else if (this.slowMoTimer > 0) {
         this.slowMoTimer = Math.max(0, this.slowMoTimer - dt);
         simDt = dt * 0.44;
       }
@@ -3156,6 +3175,47 @@
       while (buf.length > 65 || (buf.length > 1 && this.hintTime - buf[0].t > 5.5)) {
         buf.shift();
       }
+    }
+
+    _canMidAirDashAim() {
+      return (
+        this.state === 'playing' &&
+        !this.activeModal &&
+        !this.player.isAttached() &&
+        this.equippedAbility === 'airDash' &&
+        this.abilityCooldown <= 0 &&
+        this.getAbilityLevel('airDash') >= 1
+      );
+    }
+
+    _commitAirDashShot(shot) {
+      const Ab = JellyGame.Abilities;
+      const lvl = this.getAbilityLevel('airDash');
+      const cd = Ab ? Ab.getCooldown('airDash', lvl) : 20;
+      this.abilityCooldown = cd;
+      this.abilityMaxCooldown = cd;
+      this.hasLaunchedOnce = true;
+      this.tempoTimer = C.TEMPO.WINDOW_SEC;
+      this.shakeMag = Math.max(this.shakeMag, 4.2);
+
+      const dirX = shot && shot.dirX ? Math.sign(shot.dirX) : 1;
+      const p = this.player;
+      const tr = this.t();
+      if (this.audio.playAirDash) this.audio.playAirDash();
+      else this.audio.playLaunch(0.85);
+
+      this._spawnShockwaveRing(p.positionX, p.positionY, 84, '#22d3ee', 3.8);
+      this._spawnShockwaveRing(p.positionX - dirX * 14, p.positionY + 10, 62, '#ffe875', 2.6);
+      this._spawnShockwaveRing(p.positionX - dirX * 26, p.positionY + 20, 42, '#ffffff', 2.0);
+      this.particles.spawnSparkBurst(p.positionX, p.positionY, -dirX, '#38bdf8', 18);
+      this.particles.spawnSparkBurst(p.positionX, p.positionY, -dirX, '#ffe875', 10);
+      this.particles.spawnFloatingLabel(
+        p.positionX,
+        p.positionY - 24,
+        tr.powerTriggerDash || 'HYDRO DASH!',
+        '#74f2ff',
+        14
+      );
     }
 
     _tryActivateAbility(tapX, tapY, fromOrb = false) {
@@ -4755,7 +4815,7 @@
         this._drawRisingFloor(ctx);
       }
 
-      if (this.state === 'playing' && this.player.isAttached() && this.player.isAiming) {
+      if (this.state === 'playing' && (this.player.isAttached() || this.airDashAiming) && this.player.isAiming) {
         this._drawTouchPullGuide(ctx);
       }
 
