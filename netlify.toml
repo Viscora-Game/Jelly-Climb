@@ -11,6 +11,12 @@
   external_node_modules = ["mongodb"]
 
 [[headers]]
+  for = "/app-ads.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+    Cache-Control = "public, max-age=300, must-revalidate"
+
+[[headers]]
   for = "/.well-known/assetlinks.json"
   [headers.values]
     Content-Type = "application/json; charset=utf-8"

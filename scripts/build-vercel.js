@@ -22,7 +22,7 @@ function copyDir(src, dest) {
 fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(DIST, { recursive: true });
 
-for (const file of ['index.html', 'manifest.json', 'privacy-policy.html', 'sw.js']) {
+for (const file of ['index.html', 'manifest.json', 'privacy-policy.html', 'sw.js', 'app-ads.txt']) {
   const srcPath = path.join(ROOT, file);
   if (fs.existsSync(srcPath)) {
     fs.copyFileSync(srcPath, path.join(DIST, file));
